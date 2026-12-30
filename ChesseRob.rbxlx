@@ -1,0 +1,4848 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox xmlns:xmime="http://www.w3.org/2005/XMLSchema-instance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Workspace" referent="RBX6E11642137E04514BA7366AE6E1ABFB8">
+		<Properties>
+			<string name="Name">Workspace</string>
+		</Properties>
+		<Item class="Part" referent="RBX96BC3717D9B84E86A107D5410D813B7A">
+			<Properties>
+				<string name="Name">Baseplate</string>
+				<bool name="Anchored">true</bool>
+				<Vector3 name="size">
+					<X>512</X>
+					<Y>20</Y>
+					<Z>512</Z>
+				</Vector3>
+				<CoordinateFrame name="CFrame">
+					<X>0</X>
+					<Y>-10</Y>
+					<Z>0</Z>
+					<R00>1</R00>
+					<R01>0</R01>
+					<R02>0</R02>
+					<R10>0</R10>
+					<R11>1</R11>
+					<R12>0</R12>
+					<R20>0</R20>
+					<R21>0</R21>
+					<R22>1</R22>
+				</CoordinateFrame>
+			</Properties>
+		</Item>
+		<Item class="SpawnLocation" referent="RBX8D7064F43A7146FCB50AF65A22F083C8">
+			<Properties>
+				<string name="Name">SpawnLocation</string>
+				<bool name="Anchored">true</bool>
+				<Vector3 name="size">
+					<X>12</X>
+					<Y>1</Y>
+					<Z>12</Z>
+				</Vector3>
+				<CoordinateFrame name="CFrame">
+					<X>0</X>
+					<Y>0.5</Y>
+					<Z>0</Z>
+					<R00>1</R00>
+					<R01>0</R01>
+					<R02>0</R02>
+					<R10>0</R10>
+					<R11>1</R11>
+					<R12>0</R12>
+					<R20>0</R20>
+					<R21>0</R21>
+					<R22>1</R22>
+				</CoordinateFrame>
+				<bool name="Neutral">true</bool>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ReplicatedStorage" referent="RBX94373A803B5543789F5BA1724EB16902">
+		<Properties>
+			<string name="Name">ReplicatedStorage</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX82C2F81BF53D42348048E31132DC783C">
+			<Properties>
+				<string name="Name">Util</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- Util.lua — общие утилиты (время, цвета, строки, контроль времени).
+local Util = {}
+
+----------------------------------------------------------------
+-- Контроль времени
+----------------------------------------------------------------
+
+Util.TimeControls = {
+	{ id = "b1", label = "1+0", name = "Пуля", base = 60 * 1000, inc = 0 },
+	{ id = "b3", label = "3+2", name = "Блиц", base = 3 * 60 * 1000, inc = 2000 },
+	{ id = "b5", label = "5+0", name = "Блиц", base = 5 * 60 * 1000, inc = 0 },
+	{ id = "r10", label = "10+0", name = "Рапид", base = 10 * 60 * 1000, inc = 0 },
+	{ id = "r15", label = "15+10", name = "Рапид", base = 15 * 60 * 1000, inc = 10 * 1000 },
+	{ id = "c30", label = "30+0", name = "Классика", base = 30 * 60 * 1000, inc = 0 },
+}
+
+function Util.timeControl(id)
+	for _, tc in ipairs(Util.TimeControls) do
+		if tc.id == id then
+			return tc
+		end
+	end
+	return Util.TimeControls[2]
+end
+
+-- Миллисекунды -> "5:00" или "0:07.3"
+function Util.formatClock(ms)
+	if ms < 0 then
+		ms = 0
+	end
+	local totalSeconds = ms / 1000
+	local minutes = math.floor(totalSeconds / 60)
+	local seconds = totalSeconds - minutes * 60
+	if minutes >= 10 then
+		return string.format("%d:%02d", minutes, math.floor(seconds))
+	end
+	return string.format("%d:%04.1f", minutes, seconds)
+end
+
+----------------------------------------------------------------
+-- Цвета
+----------------------------------------------------------------
+
+function Util.hex(colorHex)
+	colorHex = string.gsub(colorHex or "FF8A80", "#", "")
+	local r = tonumber(string.sub(colorHex, 1, 2), 16) or 255
+	local g = tonumber(string.sub(colorHex, 3, 4), 16) or 138
+	local b = tonumber(string.sub(colorHex, 5, 6), 16) or 128
+	return { r = r / 255, g = g / 255, b = b / 255, hex = "#" .. string.upper(colorHex) }
+end
+
+function Util.rgb(t)
+	return string.format("#%02X%02X%02X", math.floor(t.r * 255 + 0.5), math.floor(t.g * 255 + 0.5), math.floor(t.b * 255 + 0.5))
+end
+
+----------------------------------------------------------------
+-- Строки и таблицы
+----------------------------------------------------------------
+
+function Util.split(str, sep)
+	local out = {}
+	for part in string.gmatch(str, "([^" .. sep .. "]+)") do
+		out[#out + 1] = part
+	end
+	return out
+end
+
+function Util.trim(str)
+	return string.gsub(string.gsub(str or "", "^%s+", ""), "%s+$", "")
+end
+
+function Util.capitalize(str)
+	if not str or str == "" then
+		return str
+	end
+	return string.upper(string.sub(str, 1, 1)) .. string.sub(str, 2)
+end
+
+function Util.copy(tbl)
+	local out = {}
+	for k, v in pairs(tbl) do
+		out[k] = v
+	end
+	return out
+end
+
+function Util.copyDeep(tbl)
+	local out = {}
+	for k, v in pairs(tbl) do
+		if type(v) == "table" then
+			out[k] = Util.copyDeep(v)
+		else
+			out[k] = v
+		end
+	end
+	return out
+end
+
+function Util.keys(tbl)
+	local out = {}
+	for k in pairs(tbl) do
+		out[#out + 1] = k
+	end
+	return out
+end
+
+function Util.length(tbl)
+	local n = 0
+	for _ in pairs(tbl) do
+		n = n + 1
+	end
+	return n
+end
+
+function Util.clamp(v, lo, hi)
+	return v < lo and lo or (v > hi and hi or v)
+end
+
+function Util.round(v)
+	return math.floor(v + 0.5)
+end
+
+----------------------------------------------------------------
+-- Имена удалённых событий (общая contract-таблица)
+----------------------------------------------------------------
+
+Util.Remotes = {
+	-- клиент -> сервер
+	StartBotMatch = "StartBotMatch",
+	ChallengePlayer = "ChallengePlayer",
+	AnswerChallenge = "AnswerChallenge",
+	AddFriend = "AddFriend",
+	AnswerFriend = "AnswerFriend",
+	RemoveFriend = "RemoveFriend",
+	MakeMove = "MakeMove",
+	Resign = "Resign",
+	OfferDraw = "OfferDraw",
+	AnswerDraw = "AnswerDraw",
+	LeaveMatch = "LeaveMatch",
+	Ready = "Ready",
+	-- сервер -> клиент
+	Init = "Init",
+	Roster = "Roster",
+	Toast = "Toast",
+	ChallengeReceived = "ChallengeReceived",
+	ChallengeResolved = "ChallengeResolved",
+	FriendRequest = "FriendRequest",
+	FriendList = "FriendList",
+	MatchStart = "MatchStart",
+	GameUpdate = "GameUpdate",
+	DrawOffer = "DrawOffer",
+	DrawDeclined = "DrawDeclined",
+	EloUpdate = "EloUpdate",
+	Error = "Error",
+}
+
+----------------------------------------------------------------
+-- Звуки (встроенные звуки Roblox, без внешних ассетов)
+----------------------------------------------------------------
+
+Util.Sounds = {
+	Move = "rbxasset://sounds/electronicpingshort.wav",
+	Capture = "rbxasset://sounds/electronicpingshort.wav",
+	Notify = "rbxasset://sounds/electronicpingshort.wav",
+	Lose = "rbxasset://sounds/uuhhh.mp3",
+	Win = "rbxasset://sounds/electronicpingshort.wav",
+}
+
+return Util
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX09B1C57A3DF14404A61A63DF305FBFAE">
+			<Properties>
+				<string name="Name">Chess</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- Chess.lua — полноценный шахматный движок на чистом Lua.
+-- Не использует API Roblox, поэтому работает и на сервере, и на клиенте,
+-- а также в обычном Lua-интерпретаторе (удобно тестировать).
+--
+-- Доска: массив из 64 клеток с индексами 0..63.
+-- Индекс 0 = a8 (левый верхний угол), 63 = h1 (правый нижний).
+-- Белые ходят "вверх" (индекс уменьшается), чёрные — "вниз".
+-- Фигуры: "P","N","B","R","Q","K" — белые, "p","n","b","r","q","k" — чёрные, "" — пусто.
+
+local Chess = {}
+
+Chess.VERSION = "1.0"
+
+----------------------------------------------------------------
+-- Базовые утилиты
+----------------------------------------------------------------
+
+local KNIGHT_DELTAS = { { 1, 2 }, { 2, 1 }, { 2, -1 }, { 1, -2 }, { -1, -2 }, { -2, -1 }, { -2, 1 }, { -1, 2 } }
+local KING_DELTAS = { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } }
+local BISHOP_DIRS = { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+local ROOK_DIRS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+
+local FILE_NAMES = "abcdefgh"
+
+local function fileOf(sq)
+	return sq % 8
+end
+
+local function rankOf(sq) -- 1..8
+	return 8 - math.floor(sq / 8)
+end
+
+local function sqOf(file, rank)
+	return (8 - rank) * 8 + file
+end
+
+local function squareName(sq)
+	return string.format("%c%d", string.byte(FILE_NAMES, fileOf(sq) + 1), rankOf(sq))
+end
+
+local function parseSquare(name)
+	if type(name) ~= "string" or #name < 2 then
+		return -1
+	end
+	local f = string.find(FILE_NAMES, string.sub(name, 1, 1), 1, true)
+	if not f then
+		return -1
+	end
+	local r = tonumber(string.sub(name, 2))
+	if not r then
+		return -1
+	end
+	return (8 - r) * 8 + (f - 1)
+end
+
+local function colorOf(piece)
+	if piece == nil or piece == "" then
+		return ""
+	end
+	if piece == string.upper(piece) then
+		return "w"
+	end
+	return "b"
+end
+
+local function cloneBoard(board)
+	local nb = {}
+	for i = 0, 63 do
+		nb[i] = board[i]
+	end
+	return nb
+end
+
+local function enemyOf(color)
+	return color == "w" and "b" or "w"
+end
+
+local function pieceValue(piece)
+	local v = { p = 100, n = 320, b = 330, r = 500, q = 900, k = 0 }
+	return v[string.lower(piece)] or 0
+end
+
+Chess.fileOf = fileOf
+Chess.rankOf = rankOf
+Chess.squareName = squareName
+Chess.parseSquare = parseSquare
+Chess.colorOf = colorOf
+Chess.pieceValue = pieceValue
+
+----------------------------------------------------------------
+-- Состояние игры
+----------------------------------------------------------------
+
+function Chess.new()
+	return {
+		board = {},
+		turn = "w",
+		castling = { K = true, Q = true, k = true, q = true },
+		ep = -1,
+		halfmove = 0,
+		fullmove = 1,
+		key = "",
+	}
+end
+
+function Chess.startpos()
+	local s = Chess.new()
+	local back = { "r", "n", "b", "q", "k", "b", "n", "r" }
+	for file = 0, 7 do
+		s.board[sqOf(file, 8)] = back[file + 1]
+		s.board[sqOf(file, 7)] = "p"
+		s.board[sqOf(file, 6)] = ""
+		s.board[sqOf(file, 5)] = ""
+		s.board[sqOf(file, 4)] = ""
+		s.board[sqOf(file, 3)] = ""
+		s.board[sqOf(file, 2)] = "P"
+		s.board[sqOf(file, 1)] = string.upper(back[file + 1])
+	end
+	s.key = Chess.computeKey(s)
+	return s
+end
+
+function Chess.computeKey(state)
+	local t = {}
+	for i = 0, 63 do
+		t[#t + 1] = state.board[i] ~= "" and state.board[i] or "."
+	end
+	local s = table.concat(t)
+	s = s .. (state.turn == "w" and " w" or " b")
+	local c = state.castling
+	if c.K then
+		s = s .. "K"
+	end
+	if c.Q then
+		s = s .. "Q"
+	end
+	if c.k then
+		s = s .. "k"
+	end
+	if c.q then
+		s = s .. "q"
+	end
+	if state.ep >= 0 then
+		s = s .. " " .. squareName(state.ep)
+	end
+	return s
+end
+
+-- Сборка состояния из частей (для синхронизации с сервером).
+function Chess.stateFromParts(board, turn, castling, ep, halfmove, fullmove)
+	local s = Chess.new()
+	for i = 0, 63 do
+		s.board[i] = (board and board[i]) or ""
+	end
+	s.turn = turn or "w"
+	local c = castling or {}
+	s.castling = { K = c.K == true, Q = c.Q == true, k = c.k == true, q = c.q == true }
+	s.ep = ep or -1
+	s.halfmove = halfmove or 0
+	s.fullmove = fullmove or 1
+	s.key = Chess.computeKey(s)
+	return s
+end
+
+----------------------------------------------------------------
+-- Проверка атак
+----------------------------------------------------------------
+
+local function isAttacked(board, sq, byColor)
+	local f = fileOf(sq)
+	-- Пешки
+	if byColor == "w" then
+		if f < 7 and board[sq + 9] == "P" then
+			return true
+		end
+		if f > 0 and board[sq + 7] == "P" then
+			return true
+		end
+	else
+		-- чёрная пешка бьёт на -7 (влево) и -9 (вправо) от себя
+		if f < 7 and board[sq - 7] == "p" then
+			return true
+		end
+		if f > 0 and board[sq - 9] == "p" then
+			return true
+		end
+	end
+	-- Кони
+	local target = byColor == "w" and "N" or "n"
+	for _, d in ipairs(KNIGHT_DELTAS) do
+		local nf = f + d[1]
+		local nr = rankOf(sq) + d[2]
+		if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 and board[sqOf(nf, nr)] == target then
+			return true
+		end
+	end
+	-- Король
+	target = byColor == "w" and "K" or "k"
+	for _, d in ipairs(KING_DELTAS) do
+		local nf = f + d[1]
+		local nr = rankOf(sq) + d[2]
+		if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 and board[sqOf(nf, nr)] == target then
+			return true
+		end
+	end
+	-- Слон и ферзь (диагонали)
+	local bq = byColor == "w" and { "B", "Q" } or { "b", "q" }
+	for _, d in ipairs(BISHOP_DIRS) do
+		local nf, nr = f + d[1], rankOf(sq) + d[2]
+		while nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 do
+			local p = board[sqOf(nf, nr)]
+			if p ~= "" then
+				if p == bq[1] or p == bq[2] then
+					return true
+				end
+				break
+			end
+			nf, nr = nf + d[1], nr + d[2]
+		end
+	end
+	-- Ладья и ферзь (линии)
+	local rq = byColor == "w" and { "R", "Q" } or { "r", "q" }
+	for _, d in ipairs(ROOK_DIRS) do
+		local nf, nr = f + d[1], rankOf(sq) + d[2]
+		while nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 do
+			local p = board[sqOf(nf, nr)]
+			if p ~= "" then
+				if p == rq[1] or p == rq[2] then
+					return true
+				end
+				break
+			end
+			nf, nr = nf + d[1], nr + d[2]
+		end
+	end
+	return false
+end
+
+Chess.isAttacked = isAttacked
+
+local function findKing(board, color)
+	local target = color == "w" and "K" or "k"
+	for i = 0, 63 do
+		if board[i] == target then
+			return i
+		end
+	end
+	return -1
+end
+
+Chess.findKing = findKing
+
+local function inCheck(state, color)
+	local ksq = findKing(state.board, color)
+	if ksq < 0 then
+		return false
+	end
+	return isAttacked(state.board, ksq, enemyOf(color))
+end
+
+Chess.inCheck = inCheck
+
+----------------------------------------------------------------
+-- Генерация ходов
+----------------------------------------------------------------
+
+local function newMove(from, to, piece, captured, promo, castle, ep, double, epSq)
+	return {
+		from = from,
+		to = to,
+		piece = piece,
+		captured = captured or "",
+		promo = promo or "",
+		castle = castle or "",
+		ep = ep or false,
+		double = double or false,
+		epSq = epSq or -1,
+	}
+end
+
+local function pseudoMoves(state)
+	local board = state.board
+	local color = state.turn
+	local moves = {}
+	local dir = color == "w" and -8 or 8
+	local startRank = color == "w" and 2 or 7
+	local lastRank = color == "w" and 8 or 1
+	local pawnChar = color == "w" and "P" or "p"
+	local promoRank = color == "w" and 8 or 1
+
+	local function pushPawnMoves(from)
+		local f = fileOf(from)
+		local one = from + dir
+		if one >= 0 and one <= 63 and board[one] == "" then
+			if rankOf(one) == promoRank then
+				moves[#moves + 1] = newMove(from, one, pawnChar, "", "q")
+				moves[#moves + 1] = newMove(from, one, pawnChar, "", "r")
+				moves[#moves + 1] = newMove(from, one, pawnChar, "", "b")
+				moves[#moves + 1] = newMove(from, one, pawnChar, "", "n")
+			else
+				moves[#moves + 1] = newMove(from, one, pawnChar, "")
+				if rankOf(from) == startRank then
+					local two = from + dir * 2
+					if board[two] == "" then
+						moves[#moves + 1] = newMove(from, two, pawnChar, "", "", "", false, true)
+					end
+				end
+			end
+		end
+		for _, df in ipairs({ -1, 1 }) do
+			local nf = f + df
+			if nf >= 0 and nf <= 7 then
+				local to = from + dir + df
+				if to >= 0 and to <= 63 then
+					local target = board[to]
+					if target ~= "" and colorOf(target) ~= color then
+						if rankOf(to) == promoRank then
+							moves[#moves + 1] = newMove(from, to, pawnChar, target, "q")
+							moves[#moves + 1] = newMove(from, to, pawnChar, target, "r")
+							moves[#moves + 1] = newMove(from, to, pawnChar, target, "b")
+							moves[#moves + 1] = newMove(from, to, pawnChar, target, "n")
+						else
+							moves[#moves + 1] = newMove(from, to, pawnChar, target)
+						end
+					elseif to == state.ep and target == "" then
+						local capSq = from + df
+						moves[#moves + 1] = newMove(from, to, pawnChar, board[capSq], "", "", true, false, capSq)
+					end
+				end
+			end
+		end
+	end
+
+	for i = 0, 63 do
+		local p = board[i]
+		if p ~= "" and colorOf(p) == color then
+			local pl = string.lower(p)
+			local f, r = fileOf(i), rankOf(i)
+			if pl == "p" then
+				pushPawnMoves(i)
+			elseif pl == "n" then
+				for _, d in ipairs(KNIGHT_DELTAS) do
+					local nf, nr = f + d[1], r + d[2]
+					if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 then
+						local to = sqOf(nf, nr)
+						local t = board[to]
+						if t == "" or colorOf(t) ~= color then
+							moves[#moves + 1] = newMove(i, to, p, t)
+						end
+					end
+				end
+			elseif pl == "k" then
+				for _, d in ipairs(KING_DELTAS) do
+					local nf, nr = f + d[1], r + d[2]
+					if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 then
+						local to = sqOf(nf, nr)
+						local t = board[to]
+						if t == "" or colorOf(t) ~= color then
+							moves[#moves + 1] = newMove(i, to, p, t)
+						end
+					end
+				end
+			else
+				local dirs
+				if pl == "b" then
+					dirs = BISHOP_DIRS
+				elseif pl == "r" then
+					dirs = ROOK_DIRS
+				else
+					-- ферзь: свежая таблица, чтобы не мутировать общие списки направлений
+					dirs = {}
+					for _, d in ipairs(ROOK_DIRS) do
+						dirs[#dirs + 1] = d
+					end
+					for _, d in ipairs(BISHOP_DIRS) do
+						dirs[#dirs + 1] = d
+					end
+				end
+				for _, d in ipairs(dirs) do
+					local nf, nr = f + d[1], r + d[2]
+					while nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 do
+						local to = sqOf(nf, nr)
+						local t = board[to]
+						if t == "" then
+							moves[#moves + 1] = newMove(i, to, p, "")
+						else
+							if colorOf(t) ~= color then
+								moves[#moves + 1] = newMove(i, to, p, t)
+							end
+							break
+						end
+						nf, nr = nf + d[1], nr + d[2]
+					end
+				end
+			end
+		end
+	end
+
+	-- Рокировка
+	if color == "w" then
+		if state.castling.K and board[60] == "K" and board[63] == "R" and board[61] == "" and board[62] == ""
+			and not isAttacked(board, 60, "b") and not isAttacked(board, 61, "b") and not isAttacked(board, 62, "b") then
+			moves[#moves + 1] = newMove(60, 62, "K", "", "", "K")
+		end
+		if state.castling.Q and board[60] == "K" and board[56] == "R" and board[57] == "" and board[58] == "" and board[59] == ""
+			and not isAttacked(board, 60, "b") and not isAttacked(board, 59, "b") and not isAttacked(board, 58, "b") then
+			moves[#moves + 1] = newMove(60, 58, "K", "", "", "Q")
+		end
+	else
+		if state.castling.k and board[4] == "k" and board[7] == "r" and board[5] == "" and board[6] == ""
+			and not isAttacked(board, 4, "w") and not isAttacked(board, 5, "w") and not isAttacked(board, 6, "w") then
+			moves[#moves + 1] = newMove(4, 6, "k", "", "", "k")
+		end
+		if state.castling.q and board[4] == "k" and board[0] == "r" and board[1] == "" and board[2] == "" and board[3] == ""
+			and not isAttacked(board, 4, "w") and not isAttacked(board, 3, "w") and not isAttacked(board, 2, "w") then
+			moves[#moves + 1] = newMove(4, 2, "k", "", "", "q")
+		end
+	end
+
+	return moves
+end
+
+Chess.pseudoMoves = pseudoMoves
+
+local function applyMove(board, move)
+	local nb = cloneBoard(board)
+	local piece = nb[move.from]
+	nb[move.from] = ""
+	if move.ep then
+		nb[move.epSq] = ""
+	end
+	if move.promo ~= "" then
+		nb[move.to] = colorOf(piece) == "w" and string.upper(move.promo) or move.promo
+	else
+		nb[move.to] = piece
+	end
+	if move.castle == "K" then
+		nb[61] = "R"
+		nb[63] = ""
+	elseif move.castle == "Q" then
+		nb[59] = "R"
+		nb[56] = ""
+	elseif move.castle == "k" then
+		nb[5] = "r"
+		nb[7] = ""
+	elseif move.castle == "q" then
+		nb[3] = "r"
+		nb[0] = ""
+	end
+	return nb
+end
+
+-- skipKey: для внутренних проверок (фильтрация легальности) ключ позиции не нужен —
+-- это заметно ускоряет генерацию ходов.
+function Chess.makeMove(state, move, skipKey)
+	local nb = applyMove(state.board, move)
+	local c = state.castling
+	local nc = { K = c.K, Q = c.Q, k = c.k, q = c.q }
+	local piece = move.piece
+	if piece == "K" then
+		nc.K, nc.Q = false, false
+	elseif piece == "k" then
+		nc.k, nc.q = false, false
+	end
+	-- Ладья ушла или была съедена на своём месте
+	if move.from == 56 or move.to == 56 then
+		nc.Q = false
+	end
+	if move.from == 63 or move.to == 63 then
+		nc.K = false
+	end
+	if move.from == 0 or move.to == 0 then
+		nc.q = false
+	end
+	if move.from == 7 or move.to == 7 then
+		nc.k = false
+	end
+	local ns = {
+		board = nb,
+		turn = enemyOf(state.turn),
+		castling = nc,
+		ep = -1,
+		halfmove = (string.lower(piece) == "p" or move.captured ~= "" or move.ep) and 0 or state.halfmove + 1,
+		fullmove = state.turn == "b" and state.fullmove + 1 or state.fullmove,
+	}
+	if move.double then
+		ns.ep = math.floor((move.from + move.to) / 2)
+	end
+	ns.key = skipKey and "" or Chess.computeKey(ns)
+	return ns
+end
+
+function Chess.legalMoves(state)
+	local pseudo = pseudoMoves(state)
+	local out = {}
+	local enemy = enemyOf(state.turn)
+	for _, m in ipairs(pseudo) do
+		local ns = Chess.makeMove(state, m, true)
+		local ksq = findKing(ns.board, state.turn)
+		if ksq < 0 or not isAttacked(ns.board, ksq, enemy) then
+			out[#out + 1] = m
+		end
+	end
+	return out
+end
+
+Chess.legalMovesFrom = function(state, sq)
+	local out = {}
+	for _, m in ipairs(Chess.legalMoves(state)) do
+		if m.from == sq then
+			out[#out + 1] = m
+		end
+	end
+	return out
+end
+
+----------------------------------------------------------------
+-- Результат партии
+----------------------------------------------------------------
+
+local function isInsufficient(board)
+	local minors = {}
+	for i = 0, 63 do
+		local p = board[i]
+		local pl = string.lower(p)
+		if pl == "p" or pl == "r" or pl == "q" then
+			return false
+		end
+		if pl == "b" or pl == "n" then
+			minors[#minors + 1] = { sq = i, piece = p }
+		end
+	end
+	if #minors <= 1 then
+		return true
+	end
+	if #minors == 2 then
+		local a, b = minors[1], minors[2]
+		if string.lower(a.piece) == "b" and string.lower(b.piece) == "b" and colorOf(a.piece) ~= colorOf(b.piece) then
+			local ca = (fileOf(a.sq) + rankOf(a.sq)) % 2
+			local cb = (fileOf(b.sq) + rankOf(b.sq)) % 2
+			if ca == cb then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+Chess.isInsufficient = isInsufficient
+
+-- repCounts: таблица ключей позиций (для правила троекратного повторения).
+-- Возвращает status, winner ("w"/"b"/nil), reason.
+function Chess.gameStatus(state, repCounts)
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		if inCheck(state, state.turn) then
+			return "checkmate", enemyOf(state.turn), "checkmate"
+		end
+		return "stalemate", nil, "stalemate"
+	end
+	if state.halfmove >= 100 then
+		return "draw", nil, "fifty"
+	end
+	if isInsufficient(state.board) then
+		return "draw", nil, "material"
+	end
+	if repCounts and repCounts[state.key] and repCounts[state.key] >= 3 then
+		return "draw", nil, "threefold"
+	end
+	return "ongoing", nil, ""
+end
+
+----------------------------------------------------------------
+-- SAN (алгебраическая нотация)
+----------------------------------------------------------------
+
+local function moveToSAN(state, move)
+	local san
+	if move.castle == "K" or move.castle == "k" then
+		san = "O-O"
+	elseif move.castle == "Q" or move.castle == "q" then
+		san = "O-O-O"
+	else
+		local pl = string.lower(move.piece)
+		local letter = pl == "p" and "" or string.upper(move.piece)
+		local capture = move.captured ~= "" or move.ep
+		local dest = squareName(move.to)
+		if pl == "p" then
+			san = (capture and string.format("%cx", string.byte(FILE_NAMES, fileOf(move.from) + 1)) or "") .. dest
+		else
+			local others = {}
+			for _, m in ipairs(Chess.legalMoves(state)) do
+				if m.piece == move.piece and m.from ~= move.from and m.to == move.to then
+					others[#others + 1] = m
+				end
+			end
+			local dis = ""
+			if #others > 0 then
+				local sameFile, sameRank = false, false
+				for _, m in ipairs(others) do
+					if fileOf(m.from) == fileOf(move.from) then
+						sameFile = true
+					end
+					if rankOf(m.from) == rankOf(move.from) then
+						sameRank = true
+					end
+				end
+				if not sameFile then
+					dis = string.format("%c", string.byte(FILE_NAMES, fileOf(move.from) + 1))
+				elseif sameRank then
+					dis = tostring(rankOf(move.from))
+				else
+					dis = string.format("%c", string.byte(FILE_NAMES, fileOf(move.from) + 1))
+				end
+			end
+			san = letter .. dis .. (capture and "x" or "") .. dest
+		end
+		if move.promo ~= "" then
+			san = san .. "=" .. string.upper(move.promo)
+		end
+	end
+	local ns = Chess.makeMove(state, move)
+	local enemy = enemyOf(state.turn)
+	if inCheck(ns, enemy) then
+		local lm = Chess.legalMoves(ns)
+		san = san .. (#lm == 0 and "#" or "+")
+	end
+	return san
+end
+
+Chess.moveToSAN = moveToSAN
+
+----------------------------------------------------------------
+-- FEN (для тестов и отладки)
+----------------------------------------------------------------
+
+function Chess.toFEN(state)
+	local rows = {}
+	for rank = 8, 1, -1 do
+		local row, empty = "", 0
+		for file = 0, 7 do
+			local p = state.board[sqOf(file, rank)]
+			if p == "" then
+				empty = empty + 1
+			else
+				if empty > 0 then
+					row = row .. tostring(empty)
+					empty = 0
+				end
+				row = row .. p
+			end
+		end
+		if empty > 0 then
+			row = row .. tostring(empty)
+		end
+		rows[#rows + 1] = row
+	end
+	local fen = table.concat(rows, "/")
+	fen = fen .. (state.turn == "w" and " w " or " b ")
+	local c = state.castling
+	local cs = ""
+	if c.K then
+		cs = cs .. "K"
+	end
+	if c.Q then
+		cs = cs .. "Q"
+	end
+	if c.k then
+		cs = cs .. "k"
+	end
+	if c.q then
+		cs = cs .. "q"
+	end
+	fen = fen .. (cs ~= "" and cs or "-")
+	fen = fen .. (state.ep >= 0 and " " .. squareName(state.ep) or " -")
+	fen = fen .. " " .. tostring(state.halfmove) .. " " .. tostring(state.fullmove)
+	return fen
+end
+
+function Chess.fromFEN(fen)
+	local s = Chess.new()
+	for i = 0, 63 do
+		s.board[i] = ""
+	end
+	local parts = {}
+	for w in string.gmatch(fen, "%S+") do
+		parts[#parts + 1] = w
+	end
+	local placement = parts[1] or ""
+	local rank = 8
+	local file = 0
+	for i = 1, #placement do
+		local ch = string.sub(placement, i, i)
+		if ch == "/" then
+			rank = rank - 1
+			file = 0
+		elseif string.match(ch, "%d") then
+			file = file + tonumber(ch)
+		else
+			if rank >= 1 and rank <= 8 and file >= 0 and file <= 7 then
+				s.board[sqOf(file, rank)] = ch
+			end
+			file = file + 1
+		end
+	end
+	s.turn = (parts[2] == "b") and "b" or "w"
+	local cs = parts[3] or "-"
+	s.castling = {
+		K = string.find(cs, "K", 1, true) ~= nil,
+		Q = string.find(cs, "Q", 1, true) ~= nil,
+		k = string.find(cs, "k", 1, true) ~= nil,
+		q = string.find(cs, "q", 1, true) ~= nil,
+	}
+	local ep = parts[4] or "-"
+	s.ep = (ep ~= "-") and parseSquare(ep) or -1
+	s.halfmove = tonumber(parts[5]) or 0
+	s.fullmove = tonumber(parts[6]) or 1
+	s.key = Chess.computeKey(s)
+	return s
+end
+
+----------------------------------------------------------------
+-- Тесты и отладка
+----------------------------------------------------------------
+
+function Chess.perft(state, depth)
+	if depth <= 0 then
+		return 1
+	end
+	local nodes = 0
+	for _, m in ipairs(Chess.legalMoves(state)) do
+		nodes = nodes + Chess.perft(Chess.makeMove(state, m), depth - 1)
+	end
+	return nodes
+end
+
+return Chess
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX2C7505214F954EE7A4EDB53EA73D5EED">
+			<Properties>
+				<string name="Name">Elo</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- Elo.lua — рейтинг Эло.
+local Elo = {}
+
+-- Ожидаемый результат (0..1) для игрока с рейтингом eloA против eloB.
+function Elo.expected(eloA, eloB)
+	return 1 / (1 + 10 ^ ((eloB - eloA) / 400))
+end
+
+-- K-фактор: чем больше сыграно партий, тем стабильнее рейтинг.
+function Elo.kFactor(gamesPlayed)
+	if gamesPlayed < 10 then
+		return 40
+	elseif gamesPlayed < 30 then
+		return 32
+	end
+	return 24
+end
+
+-- score: 1 — победа, 0.5 — ничья, 0 — поражение.
+-- Возвращает новый рейтинг (целое).
+function Elo.update(elo, opponentElo, score, gamesPlayed)
+	local k = Elo.kFactor(gamesPlayed or 0)
+	local expected = Elo.expected(elo, opponentElo)
+	return math.floor(elo + k * (score - expected) + 0.5)
+end
+
+function Elo.delta(elo, opponentElo, score, gamesPlayed)
+	return Elo.update(elo, opponentElo, score, gamesPlayed) - elo
+end
+
+return Elo
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX005E5929716A46DCB3CDE4F71018E70F">
+			<Properties>
+				<string name="Name">BotData</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- BotData.lua — все боты, дебютная книга и контрсистемы.
+local BotData = {}
+
+----------------------------------------------------------------
+-- Категории
+----------------------------------------------------------------
+
+BotData.Tiers = {
+	{ id = "all", name = "Все" },
+	{ id = "gm", name = "Гроссмейстеры" },
+	{ id = "master", name = "Мастера" },
+	{ id = "expert", name = "Эксперты" },
+	{ id = "club", name = "Клубные" },
+	{ id = "casual", name = "Любители" },
+	{ id = "beginner", name = "Новички" },
+	{ id = "silly", name = "Смешные" },
+}
+
+----------------------------------------------------------------
+-- Боты
+----------------------------------------------------------------
+-- depth      — обычная глубина поиска
+-- maxDepth   — максимальная глубина (итеративное углубление до бюджета времени)
+-- budget     — секунды на ход
+-- qdepth     — глубина поиска спокойной позиции (quiescence)
+-- noise      — случайный шум в оценке (центипешки) — для слабых ботов
+-- blunder    — вероятность ошибиться и сыграть не лучший ход
+-- book       — сколько полуходов играть по дебютной книге
+-- adapt      — насколько бот подстраивается под стиль игрока (0..1)
+-- special    — особое поведение ("random", "pawn", "capture", "pacifist", "mirror", "trapper", "gambit", "giveaway")
+
+BotData.Bots = {
+	-- ==================== ГРОССМЕЙСТЕРЫ ====================
+	{
+		id = "vega", name = "Вега", elo = 2950, tier = "gm", color = "#9B5DE5",
+		tag = "Чемпион", personality = "universal", aggression = 0.55, defensiveness = 0.55,
+		depth = 4, maxDepth = 5, budget = 1.2, qdepth = 6, noise = 0, blunder = 0.0, book = 20, adapt = 1.0,
+		desc = "Сильнейший бот на сервере. Видит на 5 ходов вперёд и помнит ваши прошлые партии.",
+	},
+	{
+		id = "atlas", name = "Атлас", elo = 2880, tier = "gm", color = "#6C5CE7",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 4, maxDepth = 5, budget = 1.0, qdepth = 6, noise = 0, blunder = 0.0, book = 18, adapt = 1.0,
+		desc = "Техничный гроссмейстер. Не имеет слабостей, но обожает длинные эндшпили.",
+	},
+	{
+		id = "nova", name = "Нова", elo = 2820, tier = "gm", color = "#FF6B6B",
+		tag = "Атакующая", personality = "aggressive", aggression = 0.85, defensiveness = 0.3,
+		depth = 4, maxDepth = 4, budget = 0.8, qdepth = 5, noise = 0, blunder = 0.0, book = 14, adapt = 0.9,
+		desc = "Жертвует пешки ради атаки на короля. Осторожнее с её ферзем!",
+	},
+	{
+		id = "orion", name = "Орион", elo = 2760, tier = "gm", color = "#4ECDC4",
+		tag = "Защитник", personality = "defensive", aggression = 0.25, defensiveness = 0.9,
+		depth = 4, maxDepth = 4, budget = 0.7, qdepth = 5, noise = 0, blunder = 0.0, book = 12, adapt = 0.9,
+		desc = "Крепость на доске. Отличная защита и терпеливый размен.",
+	},
+
+	-- ==================== МАСТЕРА ====================
+	{
+		id = "lynx", name = "Рысь", elo = 2620, tier = "master", color = "#F7B731",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 3, maxDepth = 4, budget = 0.7, qdepth = 4, noise = 0, blunder = 0.01, book = 12, adapt = 0.8,
+		desc = "Мастер международного класса. Редко ошибается, но её можно переиграть в эндшпиле.",
+	},
+	{
+		id = "sable", name = "Соболь", elo = 2500, tier = "master", color = "#E55039",
+		tag = "Атакующая", personality = "aggressive", aggression = 0.8, defensiveness = 0.35,
+		depth = 3, maxDepth = 4, budget = 0.6, qdepth = 4, noise = 0, blunder = 0.03, book = 10, adapt = 0.7,
+		desc = "Острая как бритва. Обожает жертвы и неожиданные атаки.",
+	},
+	{
+		id = "echo", name = "Эхо", elo = 2450, tier = "master", color = "#45AAF2",
+		tag = "Защитник", personality = "defensive", aggression = 0.3, defensiveness = 0.85,
+		depth = 3, maxDepth = 4, budget = 0.6, qdepth = 4, noise = 0, blunder = 0.04, book = 10, adapt = 0.7,
+		desc = "Как эхо — отражает любые ваши идеи и ждёт ошибки.",
+	},
+
+	-- ==================== ЭКСПЕРТЫ ====================
+	{
+		id = "falcon", name = "Сокол", elo = 2320, tier = "expert", color = "#596275",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 3, maxDepth = 3, budget = 0.5, qdepth = 3, noise = 8, blunder = 0.05, book = 8, adapt = 0.6,
+		desc = "Сильный эксперт. Иногда замечает не все тактические возможности.",
+	},
+	{
+		id = "tundra", name = "Тундра", elo = 2240, tier = "expert", color = "#303952",
+		tag = "Защитник", personality = "defensive", aggression = 0.3, defensiveness = 0.8,
+		depth = 2, maxDepth = 3, budget = 0.5, qdepth = 3, noise = 12, blunder = 0.07, book = 6, adapt = 0.5,
+		desc = "Холодная и спокойная игра. Любит закрытые позиции.",
+	},
+
+	-- ==================== КЛУБНЫЕ ====================
+	{
+		id = "baron", name = "Барон", elo = 2040, tier = "club", color = "#8D6E63",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 2, maxDepth = 3, budget = 0.45, qdepth = 2, noise = 18, blunder = 0.08, book = 6, adapt = 0.5,
+		desc = "Клубный игрок со стабильной позиционной игрой.",
+	},
+	{
+		id = "maple", name = "Клён", elo = 1960, tier = "club", color = "#E17055",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 2, maxDepth = 2, budget = 0.4, qdepth = 2, noise = 24, blunder = 0.10, book = 5, adapt = 0.4,
+		desc = "Надёжный любитель. Может упустить двойной удар.",
+	},
+	{
+		id = "piper", name = "Пайпер", elo = 1880, tier = "club", color = "#F8A5C2",
+		tag = "Атакующая", personality = "aggressive", aggression = 0.7, defensiveness = 0.4,
+		depth = 2, maxDepth = 2, budget = 0.4, qdepth = 2, noise = 28, blunder = 0.12, book = 4, adapt = 0.3,
+		desc = "Любит сложные позиции и тактические вилки. Пешки идут вперёд смело.",
+	},
+
+	-- ==================== ЛЮБИТЕЛИ ====================
+	{
+		id = "breeze", name = "Бриз", elo = 1680, tier = "casual", color = "#78E08F",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.5,
+		depth = 2, maxDepth = 2, budget = 0.35, qdepth = 1, noise = 35, blunder = 0.15, book = 3, adapt = 0.3,
+		desc = "Играет расслабленно, иногда шёлестит фигуры. Хороший спарринг после новичков.",
+	},
+	{
+		id = "mochi", name = "Моти", elo = 1550, tier = "casual", color = "#F6B93B",
+		tag = "Защитник", personality = "defensive", aggression = 0.35, defensiveness = 0.7,
+		depth = 2, maxDepth = 2, budget = 0.3, qdepth = 1, noise = 40, blunder = 0.18, book = 3, adapt = 0.2,
+		desc = "Сладость и нежность, но ошибается в простых позициях.",
+	},
+	{
+		id = "pudding", name = "Пудинг", elo = 1440, tier = "casual", color = "#D980FA",
+		tag = "Универсал", personality = "universal", aggression = 0.5, defensiveness = 0.4,
+		depth = 1, maxDepth = 2, budget = 0.3, qdepth = 1, noise = 55, blunder = 0.22, book = 2, adapt = 0.15,
+		desc = "Мягкий и предсказуемый. Побеждается простой тактикой.",
+	},
+
+	-- ==================== НОВИЧКИ ====================
+	{
+		id = "sprout", name = "Росток", elo = 1320, tier = "beginner", color = "#7158E2",
+		tag = "Универсал", personality = "universal", aggression = 0.4, defensiveness = 0.4,
+		depth = 1, maxDepth = 2, budget = 0.25, qdepth = 0, noise = 70, blunder = 0.28, book = 2, adapt = 0.1,
+		desc = "Только учится расставлять фигуры. Почти не видит угроз.",
+	},
+	{
+		id = "boba", name = "Боба", elo = 1180, tier = "beginner", color = "#3AE374",
+		tag = "Универсал", personality = "universal", aggression = 0.45, defensiveness = 0.35,
+		depth = 1, maxDepth = 1, budget = 0.2, qdepth = 0, noise = 90, blunder = 0.33, book = 1, adapt = 0.1,
+		desc = "Пузырьковая слабость. Забывает про защиту короля.",
+	},
+	{
+		id = "waffle", name = "Вафля", elo = 1050, tier = "beginner", color = "#FDA7DF",
+		tag = "Защитник", personality = "defensive", aggression = 0.2, defensiveness = 0.6,
+		depth = 1, maxDepth = 1, budget = 0.2, qdepth = 0, noise = 110, blunder = 0.38, book = 1, adapt = 0.05,
+		desc = "Хрустит только пешками. Легко проигрывает партию за 20 ходов.",
+	},
+
+	-- ==================== СМЕШНЫЕ ====================
+	{
+		id = "ron", name = "Рандомный Рон", elo = 700, tier = "silly", color = "#A4B0BE",
+		tag = "Хаос", special = "random", depth = 1, budget = 0.15, noise = 200, blunder = 0.9, book = 0, adapt = 0,
+		desc = "Ходит абсолютно случайно. Иногда выигрывает — сам не знает как.",
+	},
+	{
+		id = "patrol", name = "Патруль", elo = 650, tier = "silly", color = "#778BEB",
+		tag = "Пешки", special = "pawn", depth = 1, budget = 0.15, noise = 120, blunder = 0.5, book = 0, adapt = 0,
+		desc = "Очень любит пешки и ходит только ими, пока могут.",
+	},
+	{
+		id = "carl", name = "Захватчик Карл", elo = 800, tier = "silly", color = "#E77F67",
+		tag = "Жадина", special = "capture", depth = 1, budget = 0.15, noise = 80, blunder = 0.3, book = 0, adapt = 0,
+		desc = "Съесть — святое. Бросится на любую фигуру, даже в ловушку.",
+	},
+	{
+		id = "pasha", name = "Пацифист Паша", elo = 600, tier = "silly", color = "#67E6DC",
+		tag = "Мир", special = "pacifist", depth = 1, budget = 0.15, noise = 100, blunder = 0.4, book = 0, adapt = 0,
+		desc = "Не хочет никого обижать и избегает взятий.",
+	},
+	{
+		id = "mika", name = "Зеркальная Мика", elo = 550, tier = "silly", color = "#F53B57",
+		tag = "Отражение", special = "mirror", depth = 1, budget = 0.2, noise = 100, blunder = 0.4, book = 0, adapt = 0,
+		desc = "Повторяет ваши ходы зеркально. Попробуйте сами!",
+	},
+	{
+		id = "tima", name = "Ловушечник Тима", elo = 900, tier = "silly", color = "#0FB9B1",
+		tag = "Ловушки", special = "trapper", depth = 2, maxDepth = 2, budget = 0.3, qdepth = 2, noise = 30, blunder = 0.15, book = 0, adapt = 0.3,
+		desc = "Не просто ходит — расставляет ловушки и провоцирует.",
+	},
+	{
+		id = "greta", name = "Гамбитная Грета", elo = 850, tier = "silly", color = "#F8C291",
+		tag = "Гамбиты", special = "gambit", depth = 2, maxDepth = 2, budget = 0.3, qdepth = 2, noise = 40, blunder = 0.2, book = 8, adapt = 0.2,
+		desc = "Пожертвует пешку — и глазом не моргнёт. Обожает гамбиты.",
+	},
+	{
+		id = "stepan", name = "Щедрый Степан", elo = 400, tier = "silly", color = "#C7ECEE",
+		tag = "Поддавки", special = "giveaway", depth = 1, budget = 0.2, noise = 60, blunder = 0.6, book = 0, adapt = 0,
+		desc = "Дарит фигуры. Постепенно. Сам того не желая.",
+	},
+	{
+		id = "yula", name = "Юла", elo = 500, tier = "silly", color = "#F19066",
+		tag = "Вихрь", personality = "aggressive", aggression = 0.9, defensiveness = 0.1,
+		depth = 1, maxDepth = 1, budget = 0.15, qdepth = 0, noise = 150, blunder = 0.5, book = 0, adapt = 0,
+		desc = "Крутится, вертится и надеется на лучшее.",
+	},
+}
+
+BotData.BotById = {}
+for _, bot in ipairs(BotData.Bots) do
+	BotData.BotById[bot.id] = bot
+end
+
+----------------------------------------------------------------
+-- Дебютная книга: ключ — последовательность ходов "e2e4 e7e5 ...",
+-- значение — список {ход, вес}.
+----------------------------------------------------------------
+
+BotData.book = {
+	[""] = { { "e2e4", 4 }, { "d2d4", 4 }, { "c2c4", 2 }, { "g1f3", 2 }, { "b1c3", 1 } },
+
+	["e2e4"] = { { "e7e5", 4 }, { "c7c5", 4 }, { "e7e6", 2 }, { "c7c6", 2 }, { "g8f6", 1 }, { "d7d5", 1 } },
+	["e2e4 e7e5"] = { { "g1f3", 5 }, { "f1c4", 3 }, { "b1c3", 2 }, { "d2d4", 2 }, { "f2f4", 1 }, { "f1b5", 1 } },
+	["e2e4 e7e5 g1f3"] = { { "b8c6", 5 }, { "g8f6", 2 }, { "f8c5", 1 }, { "d7d6", 1 } },
+	["e2e4 e7e5 g1f3 b8c6"] = { { "f1b5", 3 }, { "f1c4", 3 }, { "d2d4", 2 }, { "g2g3", 1 }, { "c2c3", 1 } },
+	["e2e4 e7e5 g1f3 b8c6 f1b5"] = { { "a7a6", 3 }, { "g8f6", 2 }, { "b8e7", 1 } },
+	["e2e4 e7e5 g1f3 b8c6 f1c4"] = { { "f8c5", 2 }, { "g8f6", 2 }, { "d7d6", 1 } },
+	["e2e4 e7e5 g1f3 g8f6"] = { { "d2d4", 2 }, { "b1c3", 2 }, { "f3e5", 1 } },
+	["e2e4 e7e5 f1c4"] = { { "g8f6", 2 }, { "b8c6", 2 }, { "d7d6", 1 } },
+	["e2e4 e7e5 f2f4"] = { { "e5f4", 3 }, { "d7d5", 1 } },
+	["e2e4 e7e5 d2d4"] = { { "e5d4", 2 } },
+
+	["e2e4 c7c5"] = { { "g1f3", 4 }, { "b1c3", 2 }, { "d2d4", 2 }, { "f1e2", 1 } },
+	["e2e4 c7c5 g1f3"] = { { "b8c6", 3 }, { "d7d6", 3 }, { "g8f6", 2 }, { "e7e6", 1 } },
+	["e2e4 c7c5 g1f3 b8c6"] = { { "f1b5", 3 }, { "f1c4", 2 }, { "d2d4", 2 }, { "g2g3", 1 } },
+	["e2e4 c7c5 g1f3 d7d6"] = { { "d2d4", 3 }, { "b1c3", 1 } },
+	["e2e4 c7c5 g1f3 d7d6 d2d4"] = { { "c5d4", 3 } },
+	["e2e4 c7c5 g1f3 d7d6 d2d4 c5d4"] = { { "f3d4", 3 } },
+
+	["e2e4 e7e6"] = { { "d2d4", 4 }, { "b1c3", 2 }, { "g1f3", 2 } },
+	["e2e4 e7e6 d2d4"] = { { "d7d5", 5 } },
+	["e2e4 e7e6 d2d4 d7d5"] = { { "e4e5", 2 }, { "b1c3", 2 }, { "g1f3", 1 } },
+	["e2e4 e7e6 d2d4 d7d5 e4e5"] = { { "c7c5", 3 } },
+
+	["e2e4 c7c6"] = { { "d2d4", 4 }, { "d2d3", 1 } },
+	["e2e4 c7c6 d2d4"] = { { "d7d5", 4 } },
+	["e2e4 c7c6 d2d4 d7d5"] = { { "e4d5", 2 }, { "b1c3", 2 } },
+
+	["e2e4 g8f6"] = { { "e4e5", 3 } },
+	["e2e4 d7d5"] = { { "e4d5", 3 }, { "b1c3", 1 } },
+
+	["d2d4"] = { { "d7d5", 4 }, { "g8f6", 4 }, { "e7e6", 2 }, { "c7c5", 1 } },
+	["d2d4 d7d5"] = { { "c2c4", 4 }, { "g1f3", 3 }, { "b1c3", 2 } },
+	["d2d4 d7d5 c2c4"] = { { "e7e6", 3 }, { "b8c6", 2 }, { "d5c4", 2 }, { "c7c6", 1 } },
+	["d2d4 d7d5 c2c4 e7e6"] = { { "b1c3", 3 }, { "g1f3", 2 } },
+	["d2d4 d7d5 c2c4 b8c6"] = { { "g1f3", 1 }, { "c4d5", 1 } },
+	["d2d4 d7d5 c2c4 d5c4"] = { { "e2e3", 2 }, { "g1f3", 1 } },
+	["d2d4 d7d5 g1f3"] = { { "g8f6", 3 }, { "e7e6", 2 } },
+	["d2d4 g8f6"] = { { "c2c4", 4 }, { "g1f3", 2 } },
+	["d2d4 g8f6 c2c4"] = { { "e7e6", 3 }, { "g7g6", 2 } },
+	["d2d4 g8f6 c2c4 e7e6"] = { { "b1c3", 2 }, { "g1f3", 2 } },
+	["d2d4 g8f6 c2c4 g7g6"] = { { "b1c3", 2 }, { "c4d5", 1 } },
+	["d2d4 e7e6"] = { { "c2c4", 3 }, { "g1f3", 2 } },
+	["d2d4 c7c5"] = { { "d4d5", 2 }, { "c2c4", 1 } },
+
+	["c2c4"] = { { "e7e5", 3 }, { "e7e6", 2 }, { "g8f6", 2 }, { "c7c6", 1 } },
+	["c2c4 e7e5"] = { { "b1c3", 3 }, { "g2g3", 1 } },
+	["c2c4 e7e5 b1c3"] = { { "g8f6", 2 }, { "b8c6", 2 } },
+	["c2c4 e7e6"] = { { "b1c3", 2 }, { "g1f3", 2 } },
+	["c2c4 g8f6"] = { { "b1c3", 2 }, { "d2d4", 1 } },
+	["c2c4 c7c6"] = { { "g1f3", 2 }, { "d2d4", 1 } },
+
+	["g1f3"] = { { "d7d5", 3 }, { "g8f6", 3 }, { "c7c5", 2 }, { "e7e6", 1 } },
+	["g1f3 d7d5"] = { { "d2d4", 2 }, { "c2c4", 2 } },
+	["g1f3 g8f6"] = { { "c2c4", 2 }, { "d2d4", 2 } },
+	["g1f3 c7c5"] = { { "c2c4", 2 } },
+	["g1f3 e7e6"] = { { "d2d4", 2 } },
+
+	["b1c3"] = { { "c7c5", 2 }, { "e7e5", 2 }, { "d7d5", 1 } },
+	["b1c3 c7c5"] = { { "g1f3", 2 } },
+	["b1c3 e7e5"] = { { "g1f3", 2 } },
+	["b1c3 d7d5"] = { { "d2d4", 2 } },
+}
+
+-- Гамбиты (для Греты)
+BotData.gambitBook = {
+	[""] = { { "e2e4", 3 }, { "d2d4", 2 } },
+	["e2e4"] = { { "e7e5", 4 }, { "c7c5", 2 } },
+	["e2e4 e7e5"] = { { "f2f4", 4 }, { "g1f3", 2 }, { "d2d4", 2 } },
+	["e2e4 e7e5 f2f4"] = { { "e5f4", 3 }, { "d7d5", 2 } },
+	["e2e4 e7e5 f2f4 e5f4"] = { { "g1f3", 2 }, { "d2d4", 2 } },
+	["e2e4 e7e5 g1f3"] = { { "b8c6", 3 } },
+	["e2e4 e7e5 g1f3 b8c6"] = { { "d2d4", 3 }, { "f1c4", 1 } },
+	["e2e4 e7e5 g1f3 b8c6 d2d4"] = { { "e5d4", 3 } },
+	["e2e4 c7c5"] = { { "f2f4", 2 }, { "g1f3", 2 } },
+	["d2d4"] = { { "d7d5", 3 }, { "g8f6", 2 } },
+	["d2d4 d7d5"] = { { "c2c4", 4 } },
+	["d2d4 d7d5 c2c4"] = { { "d5c4", 3 }, { "e7e6", 1 } },
+	["d2d4 d7d5 c2c4 d5c4"] = { { "e2e4", 2 }, { "e2e3", 2 } },
+}
+
+-- Контрсистемы: ключ — первый ход игрока, значение — желанные ответы бота.
+BotData.counters = {
+	e2e4 = { "e7e5", "c7c5", "e7e6", "c7c6" },
+	d2d4 = { "d7d5", "g8f6", "e7e6", "c7c5" },
+	c2c4 = { "e7e5", "e7e6", "g8f6", "c7c6" },
+	g1f3 = { "d7d5", "g8f6", "c7c5", "e7e6" },
+	b1c3 = { "c7c5", "e7e5", "g8f6", "d7d5" },
+	e7e5 = { "e2e4", "d2d4", "g1f3" },
+	c7c5 = { "e2e4", "d2d4", "g1f3" },
+	d7d5 = { "d2d4", "c2c4", "g1f3" },
+	g8f6 = { "d2d4", "c2c4", "e2e4" },
+	e7e6 = { "d2d4", "e2e4", "c2c4" },
+	c7c6 = { "e2e4", "d2d4", "g1f3" },
+}
+
+return BotData
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBXCBFE9B4F7BF240C2994BD930D2AB4C82">
+			<Properties>
+				<string name="Name">BotEngine</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- BotEngine.lua — «мозг» ботов: поиск с альфа-бетой, дебютная книга,
+-- адаптация под стиль игрока и особые характеры.
+local Chess = require(script.Parent:WaitForChild("Chess"))
+local BotData = require(script.Parent:WaitForChild("BotData"))
+
+local BotEngine = {}
+
+local MATE = 100000
+local INF = 1000000
+
+local VAL = { p = 100, n = 320, b = 330, r = 500, q = 900, k = 0 }
+
+----------------------------------------------------------------
+-- Позиционные таблицы (a8..h1, как в индексации доски)
+----------------------------------------------------------------
+
+local PST_PAWN = {
+	0, 0, 0, 0, 0, 0, 0, 0,
+	50, 50, 50, 50, 50, 50, 50, 50,
+	10, 10, 20, 30, 30, 20, 10, 10,
+	5, 5, 10, 25, 25, 10, 5, 5,
+	0, 0, 0, 20, 20, 0, 0, 0,
+	5, -5, -10, 0, 0, -10, -5, 5,
+	5, 10, 10, -20, -20, 10, 10, 5,
+	0, 0, 0, 0, 0, 0, 0, 0,
+}
+
+local PST_KNIGHT = {
+	-50, -40, -30, -30, -30, -30, -40, -50,
+	-40, -20, 0, 0, 0, 0, -20, -40,
+	-30, 0, 10, 15, 15, 10, 0, -30,
+	-30, 5, 15, 20, 20, 15, 5, -30,
+	-30, 0, 15, 20, 20, 15, 0, -30,
+	-30, 5, 10, 15, 15, 10, 5, -30,
+	-40, -20, 0, 5, 5, 0, -20, -40,
+	-50, -40, -30, -30, -30, -30, -40, -50,
+}
+
+local PST_BISHOP = {
+	-20, -10, -10, -10, -10, -10, -10, -20,
+	-10, 0, 0, 0, 0, 0, 0, -10,
+	-10, 0, 5, 10, 10, 5, 0, -10,
+	-10, 5, 5, 10, 10, 5, 5, -10,
+	-10, 0, 10, 10, 10, 10, 0, -10,
+	-10, 10, 10, 10, 10, 10, 10, -10,
+	-10, 5, 0, 0, 0, 0, 5, -10,
+	-20, -10, -10, -10, -10, -10, -10, -20,
+}
+
+local PST_ROOK = {
+	0, 0, 0, 0, 0, 0, 0, 0,
+	5, 10, 10, 10, 10, 10, 10, 5,
+	-5, 0, 0, 0, 0, 0, 0, -5,
+	-5, 0, 0, 0, 0, 0, 0, -5,
+	-5, 0, 0, 0, 0, 0, 0, -5,
+	-5, 0, 0, 0, 0, 0, 0, -5,
+	-5, 0, 0, 0, 0, 0, 0, -5,
+	0, 0, 0, 5, 5, 0, 0, 0,
+}
+
+local PST_QUEEN = {
+	-20, -10, -10, -5, -5, -10, -10, -20,
+	-10, 0, 0, 0, 0, 0, 0, -10,
+	-10, 0, 5, 5, 5, 5, 0, -10,
+	-5, 0, 5, 5, 5, 5, 0, -5,
+	0, 0, 5, 5, 5, 5, 0, -5,
+	-10, 5, 5, 5, 5, 5, 0, -10,
+	-10, 0, 5, 0, 0, 0, 0, -10,
+	-20, -10, -10, -5, -5, -10, -10, -20,
+}
+
+local PST_KING_MID = {
+	-30, -40, -40, -50, -50, -40, -40, -30,
+	-30, -40, -40, -50, -50, -40, -40, -30,
+	-30, -40, -40, -50, -50, -40, -40, -30,
+	-30, -40, -40, -50, -50, -40, -40, -30,
+	-20, -30, -30, -40, -40, -30, -30, -20,
+	-10, -20, -20, -20, -20, -20, -20, -10,
+	20, 20, 0, 0, 0, 0, 20, 20,
+	20, 30, 10, 0, 0, 10, 30, 20,
+}
+
+local PST_KING_END = {
+	-50, -40, -30, -20, -20, -30, -40, -50,
+	-30, -20, -10, 0, 0, -10, -20, -30,
+	-30, -10, 20, 30, 30, 20, -10, -30,
+	-30, -10, 30, 40, 40, 30, -10, -30,
+	-30, -10, 30, 40, 40, 30, -10, -30,
+	-30, -10, 20, 30, 30, 20, -10, -30,
+	-30, -30, 0, 0, 0, 0, -30, -30,
+	-50, -30, -30, -30, -30, -30, -30, -50,
+}
+
+local PST = { p = PST_PAWN, n = PST_KNIGHT, b = PST_BISHOP, r = PST_ROOK, q = PST_QUEEN }
+
+local function mirror(sq)
+	return (7 - math.floor(sq / 8)) * 8 + (sq % 8)
+end
+
+local function isEndgame(state)
+	local queens, rooks, minors = 0, 0, 0
+	for i = 0, 63 do
+		local pl = string.lower(state.board[i])
+		if pl == "q" then
+			queens = queens + 1
+		elseif pl == "r" then
+			rooks = rooks + 1
+		elseif pl == "b" or pl == "n" then
+			minors = minors + 1
+		end
+	end
+	if queens == 0 then
+		return true
+	end
+	if queens == 2 and rooks == 0 and minors <= 2 then
+		return true
+	end
+	return false
+end
+
+-- Оценка позиции в центипешках (плюс — преимущество белых).
+function BotEngine.evaluate(state, bot)
+	local score = 0
+	local bishopsW, bishopsB = 0, 0
+	local endgame = isEndgame(state)
+	for i = 0, 63 do
+		local p = state.board[i]
+		if p ~= "" then
+			local pl = string.lower(p)
+			local white = Chess.colorOf(p) == "w"
+			local sign = white and 1 or -1
+			local idx = white and (i + 1) or (mirror(i) + 1)
+			local v
+			if pl == "k" then
+				v = endgame and PST_KING_END[idx] or PST_KING_MID[idx]
+			else
+				v = (VAL[pl] or 0) + PST[pl][idx]
+			end
+			score = score + sign * v
+			if pl == "b" then
+				if white then
+					bishopsW = bishopsW + 1
+				else
+					bishopsB = bishopsB + 1
+				end
+			end
+		end
+	end
+	if bishopsW >= 2 then
+		score = score + 25
+	end
+	if bishopsB >= 2 then
+		score = score - 25
+	end
+	-- пешечный щит короля
+	score = score + BotEngine.shield(state, "w", bot) - BotEngine.shield(state, "b", bot)
+	-- атмосфера вокруг короля соперника (для атакующих ботов)
+	if bot and bot.personality == "aggressive" then
+		score = score + BotEngine.kingZoneAttack(state, bot, "w") - BotEngine.kingZoneAttack(state, bot, "b")
+	end
+	return score
+end
+
+function BotEngine.shield(state, color, bot)
+	local ksq = Chess.findKing(state.board, color)
+	if ksq < 0 then
+		return 0
+	end
+	local dir = color == "w" and 1 or -1 -- в какую сторону смотрят защитные пешки
+	local weight = 8
+	if bot and bot.defensiveness then
+		weight = 8 + 6 * bot.defensiveness
+	end
+	local total = 0
+	local f = Chess.fileOf(ksq)
+	local r = Chess.rankOf(ksq)
+	for df = -1, 1 do
+		for dr = 1, 2 do
+			local nf, nr = f + df, r + dir * dr
+			if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 then
+				local p = state.board[(8 - nr) * 8 + nf]
+				if p ~= "" and Chess.colorOf(p) == color and string.lower(p) == "p" then
+					total = total + weight
+				end
+			end
+		end
+	end
+	return math.min(total, 24 + 8 * (bot and bot.defensiveness or 0.5))
+end
+
+function BotEngine.kingZoneAttack(state, bot, byColor)
+	local enemyKing = Chess.findKing(state.board, byColor == "w" and "b" or "w")
+	if enemyKing < 0 then
+		return 0
+	end
+	local f = Chess.fileOf(enemyKing)
+	local r = Chess.rankOf(enemyKing)
+	local count = 0
+	for df = -1, 1 do
+		for dr = -1, 1 do
+			if df ~= 0 or dr ~= 0 then
+				local nf, nr = f + df, r + dr
+				if nf >= 0 and nf <= 7 and nr >= 1 and nr <= 8 then
+					if Chess.isAttacked(state.board, (8 - nr) * 8 + nf, byColor) then
+						count = count + 1
+					end
+				end
+			end
+		end
+	end
+	local sign = byColor == "w" and 1 or -1
+	return sign * count * 6 * ((bot and bot.aggression) or 0.5)
+end
+
+local function evaluateFor(state, stm, bot)
+	local s = BotEngine.evaluate(state, bot)
+	return stm == "w" and s or -s
+end
+
+----------------------------------------------------------------
+-- Поиск
+----------------------------------------------------------------
+
+local function moveKey(from, to, promo)
+	local pv = 0
+	if promo and promo ~= "" then
+		pv = string.byte(promo)
+	end
+	return from * 100000 + to * 1000 + pv
+end
+
+local function orderMoves(moves, ttMove, killer)
+	local scored = {}
+	for i, m in ipairs(moves) do
+		local s = 0
+		if ttMove and m.from == ttMove.from and m.to == ttMove.to and m.promo == ttMove.promo then
+			s = 10000000
+		elseif m.captured ~= "" or m.ep then
+			s = 100000 + VAL[string.lower(m.captured)] * 10 - VAL[string.lower(m.piece)]
+		end
+		if m.promo ~= "" then
+			s = s + 90000
+		end
+		if killer and killer.from == m.from and killer.to == m.to then
+			s = s + 50000
+		end
+		scored[i] = { m, s }
+	end
+	table.sort(scored, function(a, b)
+		return a[2] > b[2]
+	end)
+	for i = 1, #scored do
+		moves[i] = scored[i][1]
+	end
+	return moves
+end
+
+local function quiesce(bot, state, alpha, beta, ply, ctx, qdepth)
+	ctx.nodes = ctx.nodes + 1
+	if ctx.nodes % 512 == 0 and os.clock() > ctx.deadline then
+		ctx.aborted = true
+		return 0
+	end
+	if ctx.aborted then
+		return 0
+	end
+	local stm = state.turn
+	local inChk = Chess.inCheck(state, stm)
+	if not inChk then
+		local stand = evaluateFor(state, stm, bot)
+		if stand >= beta then
+			return stand
+		end
+		if stand > alpha then
+			alpha = stand
+		end
+	end
+	if qdepth >= (bot.qdepth or 0) and not inChk then
+		return evaluateFor(state, stm, bot)
+	end
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		if inChk then
+			return -MATE + ply
+		end
+		return 0
+	end
+	orderMoves(moves, nil, nil)
+	local best = alpha
+	for _, m in ipairs(moves) do
+		if not inChk and m.captured == "" and not m.ep and m.promo == "" then
+			break -- остальные тоже тихие (упорядочено)
+		end
+		local ns = Chess.makeMove(state, m)
+		local score = -quiesce(bot, ns, -beta, -alpha, ply + 1, ctx, qdepth + 1)
+		if ctx.aborted then
+			return 0
+		end
+		if score > best then
+			best = score
+		end
+		if score > alpha then
+			alpha = score
+		end
+		if alpha >= beta then
+			break
+		end
+	end
+	return best
+end
+
+local function search(bot, state, depth, alpha, beta, ply, ctx)
+	if ctx.aborted then
+		return 0
+	end
+	ctx.nodes = ctx.nodes + 1
+	if ctx.nodes % 512 == 0 and os.clock() > ctx.deadline then
+		ctx.aborted = true
+		return 0
+	end
+	local stm = state.turn
+	if state.halfmove >= 100 then
+		return 0
+	end
+	local inChk = Chess.inCheck(state, stm)
+	if depth <= 0 then
+		return quiesce(bot, state, alpha, beta, ply, ctx, 0)
+	end
+	-- таблица транспозиций
+	local key = state.key
+	local tt = ctx.tt[key]
+	local ttMove = nil
+	if tt and tt.depth >= depth and ply > 0 then
+		if tt.flag == 0 then
+			return tt.score
+		elseif tt.flag == 1 and tt.score > alpha then
+			alpha = tt.score
+		elseif tt.flag == 2 and tt.score < beta then
+			beta = tt.score
+		end
+		if alpha >= beta then
+			return tt.score
+		end
+	end
+	if tt then
+		ttMove = tt.best
+	end
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		if inChk then
+			return -MATE + ply
+		end
+		return 0
+	end
+	orderMoves(moves, ttMove, ctx.killer[ply])
+	local best = -INF
+	local bestMove = nil
+	local origAlpha = alpha
+	for _, m in ipairs(moves) do
+		local ns = Chess.makeMove(state, m)
+		local score = -search(bot, ns, depth - 1, -beta, -alpha, ply + 1, ctx)
+		if ctx.aborted then
+			return 0
+		end
+		if score > best then
+			best = score
+			bestMove = m
+		end
+		if score > alpha then
+			alpha = score
+		end
+		if alpha >= beta then
+			ctx.killer[ply] = m
+			break
+		end
+	end
+	local flag = 0
+	if best <= origAlpha then
+		flag = 2
+	elseif best >= beta then
+		flag = 1
+	end
+	ctx.tt[key] = { depth = depth, score = best, flag = flag, best = bestMove }
+	return best
+end
+
+local function rootSearch(bot, state, depth, ctx)
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		return nil
+	end
+	orderMoves(moves, nil, ctx.killer[1])
+	local best = -INF
+	local bestMove = moves[1]
+	local alpha = -INF
+	local scores = {}
+	for _, m in ipairs(moves) do
+		local ns = Chess.makeMove(state, m)
+		local score = -search(bot, ns, depth - 1, -INF, -alpha, 1, ctx)
+		if ctx.aborted then
+			return nil
+		end
+		scores[m] = score
+		if score > best then
+			best = score
+			bestMove = m
+		end
+		if score > alpha then
+			alpha = score
+		end
+	end
+	return { move = bestMove, score = best, scores = scores }
+end
+
+-- Итеративное углубление с бюджетом времени.
+function BotEngine.think(bot, state, budget)
+	local deadline = os.clock() + (budget or 0.5)
+	local ctx = { nodes = 0, aborted = false, deadline = deadline, tt = {}, killer = {} }
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		return nil, 0, nil
+	end
+	if #moves == 1 then
+		return moves[1], 0, { [moves[1]] = 0 }
+	end
+	local best = moves[1]
+	local bestScore = -INF
+	local lastScores = nil
+	for depth = 1, (bot.maxDepth or 2) do
+		if depth > 1 and os.clock() > deadline then
+			break
+		end
+		local res = rootSearch(bot, state, depth, ctx)
+		if not res then
+			break
+		end
+		best = res.move
+		bestScore = res.score
+		lastScores = res.scores
+		if bestScore > MATE - 200 then
+			break
+		end
+		if os.clock() > deadline then
+			break
+		end
+	end
+	return best, bestScore, lastScores
+end
+
+----------------------------------------------------------------
+-- Дебютная книга
+----------------------------------------------------------------
+
+local function coordToMoveKey(coord)
+	local from = Chess.parseSquare(string.sub(coord, 1, 2))
+	local to = Chess.parseSquare(string.sub(coord, 3, 4))
+	if from < 0 or to < 0 then
+		return -1
+	end
+	return moveKey(from, to, "")
+end
+
+function BotEngine.bookMove(bot, state, history, profile)
+	local maxBook = bot.book or 0
+	if maxBook <= 0 or #history >= maxBook then
+		return nil
+	end
+	local key = table.concat(history, " ")
+	local node = BotData.book[key]
+	if not node and bot.special == "gambit" then
+		node = BotData.gambitBook[key]
+	end
+	if not node then
+		return nil
+	end
+	local legal = {}
+	for _, m in ipairs(Chess.legalMoves(state)) do
+		legal[moveKey(m.from, m.to, m.promo)] = m
+	end
+	local counterSet = nil
+	if profile and (bot.adapt or 0) > 0 and profile.topOpening and BotData.counters[profile.topOpening] then
+		counterSet = {}
+		for _, mv in ipairs(BotData.counters[profile.topOpening]) do
+			counterSet[mv] = true
+		end
+	end
+	local candidates = {}
+	for _, entry in ipairs(node) do
+		local coord, w = entry[1], entry[2]
+		local m = legal[coordToMoveKey(coord)]
+		if m then
+			if counterSet and not counterSet[coord] then
+				w = w * 0.25
+			end
+			candidates[#candidates + 1] = { m = m, w = w }
+		end
+	end
+	if #candidates == 0 then
+		return nil
+	end
+	local total = 0
+	for _, c in ipairs(candidates) do
+		total = total + c.w
+	end
+	local roll = math.random() * total
+	for _, c in ipairs(candidates) do
+		roll = roll - c.w
+		if roll <= 0 then
+			return c.m
+		end
+	end
+	return candidates[#candidates].m
+end
+
+----------------------------------------------------------------
+-- Адаптация под игрока
+----------------------------------------------------------------
+
+-- profile: { hotSquares = {sq=true}, weakSquares = {sq=true}, topOpening = "e2e4", ... }
+function BotEngine.applyProfile(bot, state, profile, scores, moves)
+	if not scores then
+		return
+	end
+	local botColor = state.turn
+	local enemy = botColor == "w" and "b" or "w"
+	local hot = profile.hotSquares or {}
+	local weak = profile.weakSquares or {}
+	local adapt = bot.adapt or 0
+	for _, m in ipairs(moves) do
+		local s = scores[m]
+		if s then
+			local adj = 0
+			local ns = Chess.makeMove(state, m)
+			-- 1) наша фигура окажется под боем и без защиты — осторожничаем
+			if Chess.isAttacked(ns.board, m.to, enemy) and not Chess.isAttacked(ns.board, m.to, botColor) then
+				adj = adj - 25 * adapt * (Chess.pieceValue(m.piece) / 100)
+			end
+			-- 2) давим клетки, где у игрока часто гибнут фигуры
+			if weak[m.to] then
+				adj = adj + 12 * adapt
+			end
+			-- 3) не суём фигуры на клетки, где игрок любит бить
+			if hot[m.to] then
+				adj = adj - 10 * adapt
+			end
+			-- 4) шах приветствуется
+			if Chess.inCheck(ns, enemy) then
+				adj = adj + 8 * adapt
+			end
+			scores[m] = s + adj
+		end
+	end
+end
+
+----------------------------------------------------------------
+-- Особые характеры
+----------------------------------------------------------------
+
+local function rot180(sq)
+	local f = Chess.fileOf(sq)
+	local r = Chess.rankOf(sq)
+	return (r - 1) * 8 + (7 - f)
+end
+
+local function countAttackedEnemies(state, moves)
+	-- для ловушечника: сколько фигур соперника будет под боем после нашего хода
+	local results = {}
+	for _, m in ipairs(moves) do
+		local ns = Chess.makeMove(state, m)
+		local enemy = Chess.colorOf(m.piece) == "w" and "b" or "w"
+		local count = 0
+		for i = 0, 63 do
+			local p = ns.board[i]
+			if p ~= "" and Chess.colorOf(p) == enemy then
+				if Chess.isAttacked(ns.board, i, Chess.colorOf(m.piece)) then
+					count = count + 1
+				end
+			end
+		end
+		results[m] = count
+	end
+	return results
+end
+
+local function findHangingMove(state, moves)
+	-- для щедрого Степана: ход, после которого наша фигура остаётся висеть
+	local best, bestVal = nil, 0
+	for _, m in ipairs(moves) do
+		local ns = Chess.makeMove(state, m)
+		local color = Chess.colorOf(m.piece)
+		local enemy = color == "w" and "b" or "w"
+		if Chess.isAttacked(ns.board, m.to, enemy) and not Chess.isAttacked(ns.board, m.to, color) then
+			local v = Chess.pieceValue(m.piece)
+			if v > bestVal then
+				bestVal = v
+				best = m
+			end
+		end
+	end
+	return best
+end
+
+function BotEngine.specialMove(bot, state, moves, lastMove)
+	local special = bot.special
+	if not special then
+		return nil
+	end
+	if special == "random" then
+		return moves[math.random(#moves)]
+	end
+	if special == "pawn" then
+		local pawns = {}
+		for _, m in ipairs(moves) do
+			if string.lower(m.piece) == "p" then
+				pawns[#pawns + 1] = m
+			end
+		end
+		if #pawns > 0 then
+			-- приоритет двойным ходам и взятиям
+			local preferred = {}
+			for _, m in ipairs(pawns) do
+				if m.double or m.captured ~= "" then
+					preferred[#preferred + 1] = m
+				end
+			end
+			local pool = #preferred > 0 and preferred or pawns
+			return pool[math.random(#pool)]
+		end
+		return moves[math.random(#moves)]
+	end
+	if special == "capture" then
+		local caps = {}
+		for _, m in ipairs(moves) do
+			if m.captured ~= "" or m.ep then
+				caps[#caps + 1] = m
+			end
+		end
+		if #caps > 0 then
+			table.sort(caps, function(a, b)
+				return Chess.pieceValue(a.captured) > Chess.pieceValue(b.captured)
+			end)
+			return caps[1]
+		end
+		return moves[math.random(#moves)]
+	end
+	if special == "pacifist" then
+		local quiet = {}
+		for _, m in ipairs(moves) do
+			if m.captured == "" and not m.ep and m.castle == "" then
+				quiet[#quiet + 1] = m
+			end
+		end
+		local pool = #quiet > 0 and quiet or moves
+		return pool[math.random(#pool)]
+	end
+	if special == "mirror" and lastMove then
+		local from = rot180(lastMove.from)
+		local to = rot180(lastMove.to)
+		local wantPiece = lastMove.piece == string.upper(lastMove.piece) and string.lower(lastMove.piece) or string.upper(lastMove.piece)
+		if state.board[from] == wantPiece then
+			for _, m in ipairs(moves) do
+				if m.from == from and m.to == to then
+					return m
+				end
+			end
+		end
+		return moves[math.random(#moves)]
+	end
+	if special == "trapper" then
+		local counts = countAttackedEnemies(state, moves)
+		local best, bestCount = nil, -1
+		for _, m in ipairs(moves) do
+			if counts[m] > bestCount then
+				bestCount = counts[m]
+				best = m
+			end
+		end
+		return best or moves[math.random(#moves)]
+	end
+	if special == "giveaway" then
+		local hang = findHangingMove(state, moves)
+		if hang and math.random() < 0.75 then
+			return hang
+		end
+		return moves[math.random(#moves)]
+	end
+	if special == "gambit" then
+		-- если книга не сработала — просто наступаем пешками, предлагая размен
+		local pawnMoves = {}
+		for _, m in ipairs(moves) do
+			if string.lower(m.piece) == "p" and m.captured == "" then
+				pawnMoves[#pawnMoves + 1] = m
+			end
+		end
+		if #pawnMoves > 0 then
+			return pawnMoves[math.random(#pawnMoves)]
+		end
+		return moves[math.random(#moves)]
+	end
+	return nil
+end
+
+----------------------------------------------------------------
+-- Главная точка входа
+----------------------------------------------------------------
+
+-- opts: { history = {"e2e4", ...}, profile = {...}, lastMove = move, budget = seconds }
+-- Возвращает move, score.
+function BotEngine.chooseMove(bot, state, opts)
+	opts = opts or {}
+	local history = opts.history or {}
+	local profile = opts.profile
+	local lastMove = opts.lastMove
+	local budget = opts.budget or bot.budget or 0.5
+	local moves = Chess.legalMoves(state)
+	if #moves == 0 then
+		return nil, 0
+	end
+	if #moves == 1 then
+		return moves[1], 0
+	end
+
+	-- дебютная книга
+	local bookMove = BotEngine.bookMove(bot, state, history, profile)
+	if bookMove then
+		return bookMove, 0
+	end
+
+	-- особые характеры
+	if bot.special then
+		local sm = BotEngine.specialMove(bot, state, moves, lastMove)
+		if sm then
+			return sm, 0
+		end
+	end
+
+	local best, bestScore, scores = BotEngine.think(bot, state, budget)
+
+	-- не ходим в уже встречавшиеся позиции (иначе бот может вечно «бегать»)
+	if opts.repCounts and scores then
+		for _, m in ipairs(moves) do
+			local ns = Chess.makeMove(state, m)
+			local c = opts.repCounts[ns.key]
+			if c then
+				scores[m] = (scores[m] or 0) - 350 * math.min(c, 2)
+			end
+		end
+	end
+
+	-- адаптация под стиль игрока
+	if profile and (bot.adapt or 0) > 0 then
+		BotEngine.applyProfile(bot, state, profile, scores, moves)
+	end
+
+	-- шум для слабых ботов
+	if bot.noise and bot.noise > 0 and scores then
+		for _, m in ipairs(moves) do
+			scores[m] = (scores[m] or 0) + (math.random() * 2 - 1) * bot.noise
+		end
+	end
+
+	local chosen, chosenScore = nil, -INF
+	if scores then
+		for _, m in ipairs(moves) do
+			local s = scores[m] or 0
+			if s > chosenScore then
+				chosenScore = s
+				chosen = m
+			end
+		end
+	end
+	if not chosen then
+		chosen = moves[math.random(#moves)]
+		chosenScore = 0
+	end
+
+	-- осечка (blunder)
+	if bot.blunder and bot.blunder > 0 and scores and math.random() < bot.blunder then
+		local candidates = {}
+		for _, m in ipairs(moves) do
+			local s = scores[m]
+			if s and chosenScore - s < 250 then
+				candidates[#candidates + 1] = m
+			end
+		end
+		if #candidates > 1 then
+			chosen = candidates[math.random(#candidates)]
+		else
+			chosen = moves[math.random(#moves)]
+		end
+	end
+
+	return chosen, chosenScore
+end
+
+BotEngine.MATE = MATE
+BotEngine.INF = INF
+
+return BotEngine
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX19FAB159012C4D80A00D81857251F94A">
+			<Properties>
+				<string name="Name">Theme</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- Theme.lua — палитра, шрифты и фабрика виджетов в мультяшном стиле.
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+
+local Util = require(script.Parent:WaitForChild("Util"))
+
+local Theme = {}
+
+Theme.Colors = {
+	bgTop = "#FFE9D2",
+	bgBottom = "#CDE7DB",
+	panel = "#FFF9F0",
+	panelStroke = "#EAD9C2",
+	accent = "#FF8A5C",
+	accentDark = "#E56B3F",
+	teal = "#3EC9BE",
+	tealDark = "#2AA79E",
+	purple = "#9B5DE5",
+	sunny = "#FFC94D",
+	red = "#EF476F",
+	green = "#06D6A0",
+	text = "#4A4036",
+	textSoft = "#9C8B78",
+	white = "#FFFFFF",
+	boardLight = "#F7E3C1",
+	boardDark = "#DEA368",
+	boardStroke = "#B9834F",
+	highlightMove = "#FFD166",
+	pieceWhiteBg = "#FFFDF7",
+	pieceWhiteStroke = "#E8D5B7",
+	pieceWhiteText = "#7A5C3E",
+	pieceBlackBg = "#5B5470",
+	pieceBlackStroke = "#463F57",
+	pieceBlackText = "#FFF6E8",
+	clockActive = "#3EC9BE",
+}
+
+-- Все шрифты с поддержкой кириллицы: Gotham в Roblox = Montserrat.
+Theme.Fonts = {
+	Title = Enum.Font.GothamBlack,
+	Header = Enum.Font.GothamBold,
+	Body = Enum.Font.GothamBold,
+	BodySoft = Enum.Font.Gotham,
+}
+
+local function tween(inst, props, duration, style, direction)
+	local info = TweenInfo.new(duration or 0.18, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out)
+	local tw = TweenService:Create(inst, info, props)
+	tw:Play()
+	return tw
+end
+
+Theme.tween = tween
+
+local function corner(inst, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 12)
+	c.Parent = inst
+	return c
+end
+
+local function stroke(inst, color, thickness, transparency)
+	local s = Instance.new("UIStroke")
+	s.Color = Color3.fromHex(color or Theme.Colors.panelStroke)
+	s.Thickness = thickness or 1.5
+	s.Transparency = transparency or 0
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = inst
+	return s
+end
+
+local function gradient(inst, color1, color2, rotation)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(Color3.fromHex(color1), Color3.fromHex(color2))
+	g.Rotation = rotation or 90
+	g.Parent = inst
+	return g
+end
+
+Theme.corner = corner
+Theme.stroke = stroke
+Theme.gradient = gradient
+
+function Theme.frame(parent, size, pos, color, radius)
+	local f = Instance.new("Frame")
+	f.Size = size
+	f.Position = pos or UDim2.fromScale(0, 0)
+	f.BackgroundColor3 = Color3.fromHex(color or Theme.Colors.panel)
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	corner(f, radius or 12)
+	return f
+end
+
+function Theme.label(parent, text, size, pos, color, font, radius)
+	local l = Instance.new("TextLabel")
+	l.Size = size
+	l.Position = pos or UDim2.fromScale(0, 0)
+	l.BackgroundColor3 = Color3.fromHex(color or Theme.Colors.panel)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	l.Font = font or Theme.Fonts.Body
+	l.TextScaled = false
+	l.BorderSizePixel = 0
+	l.Parent = parent
+	if radius then
+		l.TextXAlignment = Enum.TextXAlignment.Left
+	end
+	return l
+end
+
+function Theme.button(parent, text, size, pos, opts)
+	opts = opts or {}
+	local b = Instance.new("TextButton")
+	b.Size = size
+	b.Position = pos or UDim2.fromScale(0, 0)
+	b.BackgroundColor3 = Color3.fromHex(opts.color or Theme.Colors.accent)
+	b.Text = text
+	b.Font = opts.font or Theme.Fonts.Body
+	b.TextSize = opts.textSize or 18
+	b.TextColor3 = Color3.fromHex(opts.textColor or "#FFFFFF")
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = false
+	b.Parent = parent
+	corner(b, opts.radius or 12)
+	stroke(b, opts.stroke or "#00000000", 0, 1)
+	if opts.strokeColor then
+		stroke(b, opts.strokeColor, 2, 0.15)
+	end
+	local base = b.Size
+	b.MouseEnter:Connect(function()
+		tween(b, { Size = base + UDim2.fromOffset(2, 2) }, 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		tween(b, { Size = base }, 0.12)
+	end)
+	b.MouseButton1Down:Connect(function()
+		tween(b, { Size = base - UDim2.fromOffset(2, 2) }, 0.08)
+	end)
+	b.MouseButton1Up:Connect(function()
+		tween(b, { Size = base }, 0.08)
+	end)
+	return b
+end
+
+function Theme.pill(parent, text, color, size)
+	local p = Instance.new("Frame")
+	p.Size = size or UDim2.fromOffset(0, 22)
+	p.BackgroundColor3 = Color3.fromHex(color or Theme.Colors.teal)
+	p.BorderSizePixel = 0
+	p.Parent = parent
+	corner(p, 11)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.Font = Theme.Fonts.Body
+	l.TextSize = 12
+	l.TextColor3 = Color3.fromHex("#FFFFFF")
+	l.BorderSizePixel = 0
+	l.Parent = p
+	return p
+end
+
+-- Круглый аватар с буквой
+function Theme.avatar(parent, colorHex, text, size)
+	local s = size or 44
+	local a = Instance.new("Frame")
+	a.Size = UDim2.fromOffset(s, s)
+	a.BackgroundColor3 = Color3.fromHex(colorHex or Theme.Colors.accent)
+	a.BorderSizePixel = 0
+	a.Parent = parent
+	corner(a, math.floor(s / 2))
+	stroke(a, "#FFFFFF", 2, 0.2)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.Font = Theme.Fonts.Header
+	l.TextSize = math.floor(s * 0.5)
+	l.TextColor3 = Color3.fromHex("#FFFFFF")
+	l.BorderSizePixel = 0
+	l.Parent = a
+	return a
+end
+
+-- Звук через SoundService (встроенные звуки Roblox)
+local soundCache = {}
+function Theme.playSound(name, pitch)
+	local id = Util.Sounds[name]
+	if not id then
+		return
+	end
+	local snd = soundCache[name]
+	if not snd then
+		snd = Instance.new("Sound")
+		snd.SoundId = id
+		snd.Name = "ThemeSound_" .. name
+		snd.Parent = SoundService
+		soundCache[name] = snd
+	end
+	local clone = snd:Clone()
+	clone.PlaybackSpeed = pitch or 1
+	clone.Volume = 0.5
+	clone.Parent = SoundService
+	clone:Play()
+	task.delay(3, function()
+		if clone then
+			clone:Destroy()
+		end
+	end)
+end
+
+function Theme.winJingle()
+	Theme.playSound("Win", 1)
+	task.delay(0.15, function()
+		Theme.playSound("Win", 1.25)
+	end)
+	task.delay(0.3, function()
+		Theme.playSound("Win", 1.5)
+	end)
+end
+
+return Theme
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBXE05FF114881D4AF988B6418067B0C03B">
+			<Properties>
+				<string name="Name">ChessUI</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- ChessUI.lua — весь интерфейс игры: меню, выбор бота, друзья, доска, часы.
+local Theme = require(script.Parent:WaitForChild("Theme"))
+local Util = require(script.Parent:WaitForChild("Util"))
+local BotData = require(script.Parent:WaitForChild("BotData"))
+local Chess = require(script.Parent:WaitForChild("Chess"))
+
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local UI = {}
+
+UI.api = nil
+UI.client = nil
+
+local BOARD = 560
+local SQ = BOARD / 8
+
+local S = {} -- экраны и панели
+local board = {
+	squares = {},
+	pieces = {},
+	coords = {},
+}
+local selection = { sq = -1, targets = {} }
+local lastHighlights = {}
+
+----------------------------------------------------------------
+-- Инициализация
+----------------------------------------------------------------
+
+function UI.init(api, client)
+	UI.api = api
+	UI.client = client
+	UI.buildRoot()
+	UI.buildMainMenu()
+	UI.buildBotScreen()
+	UI.buildFriendsScreen()
+	UI.buildGameScreen()
+	UI.buildHelp()
+	UI.buildToasts()
+	UI.fitScale()
+	UI.showMain()
+end
+
+-- экраны (большие панели) отдельно от прочих элементов в S,
+-- чтобы переключение экранов не трогало подписи и списки
+local screens = {}
+
+local function screen(name, parent, size)
+	local f = Theme.frame(parent, size, UDim2.fromScale(0.5, 0.5), Theme.Colors.panel, 20)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	Theme.stroke(f, Theme.Colors.panelStroke, 2, 0)
+	S[name] = f
+	screens[name] = f
+	return f
+end
+
+function UI.buildRoot()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ChessRobGui"
+	gui.ResetOnSpawn = true
+	gui.IgnoreGuiInset = true
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	UI.gui = gui
+
+	local container = Instance.new("Frame")
+	container.Name = "Container"
+	container.Size = UDim2.fromScale(1, 1)
+	container.BackgroundTransparency = 1
+	container.Parent = gui
+	UI.container = container
+
+	local scale = Instance.new("UIScale")
+	scale.Name = "UIScale"
+	scale.Scale = 1
+	scale.Parent = container
+	UI.scale = scale
+
+	-- фон
+	local bg = Instance.new("Frame")
+	bg.Name = "Background"
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromHex(Theme.Colors.bgTop)
+	bg.BorderSizePixel = 0
+	bg.Parent = container
+	Theme.gradient(bg, Theme.Colors.bgTop, Theme.Colors.bgBottom, 90)
+	-- мультяшные облачка-пятна
+	local blobs = {
+		{ "#FFD93D", 120, 0.12, 0.18, 0.35 },
+		{ "#FF8A5C", 90, 0.85, 0.12, 0.28 },
+		{ "#3EC9BE", 110, 0.75, 0.85, 0.3 },
+		{ "#9B5DE5", 80, 0.2, 0.9, 0.25 },
+	}
+	for _, b in ipairs(blobs) do
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromOffset(b[2], b[2])
+		f.Position = UDim2.fromScale(b[3], b[4])
+		f.BackgroundColor3 = Color3.fromHex(b[1])
+		f.BackgroundTransparency = 0.82
+		f.BorderSizePixel = 0
+		f.Parent = bg
+		Theme.corner(f, math.floor(b[2] / 2))
+	end
+end
+
+function UI.fitScale()
+	local gui = UI.gui
+	local function update()
+		local abs = gui.AbsoluteSize
+		local s = math.min((abs.X - 20) / 980, (abs.Y - 20) / 740)
+		s = Util.clamp(s, 0.5, 1.15)
+		UI.scale.Scale = s
+	end
+	update()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+end
+
+local function showOnly(name)
+	for key, f in pairs(screens) do
+		f.Visible = (key == name)
+	end
+end
+
+function UI.showMain()
+	showOnly("main")
+end
+
+function UI.showBots()
+	UI.refreshBotList(UI.client.tier or "all")
+	showOnly("bots")
+end
+
+function UI.showFriends()
+	UI.refreshFriends()
+	showOnly("friends")
+end
+
+function UI.showGame()
+	showOnly("game")
+end
+
+function UI.isFriendsVisible()
+	return S.friends ~= nil and S.friends.Visible
+end
+
+function UI.setGamePlayers(white, black, myColor)
+	local opp = myColor == "w" and black or white
+	local me = myColor == "w" and white or black
+	if opp then
+		S.topName.Text = opp.name or "Соперник"
+		S.topElo.Text = "Эло " .. tostring(opp.elo or 1200) .. (opp.isBot and " • бот" or "")
+		local l = S.topAvatar:FindFirstChildWhichIsA("TextLabel", true)
+		if l then
+			l.Text = string.sub(opp.name or "?", 1, 1)
+		end
+	end
+	if me then
+		S.bottomName.Text = me.name or "Вы"
+		S.bottomElo.Text = "Эло " .. tostring(me.elo or 1200)
+		local l = S.bottomAvatar:FindFirstChildWhichIsA("TextLabel", true)
+		if l then
+			l.Text = string.sub(me.name or "?", 1, 1)
+		end
+	end
+end
+
+----------------------------------------------------------------
+-- Главное меню
+----------------------------------------------------------------
+
+function UI.buildMainMenu()
+	local m = screen("main", UI.container, UDim2.fromOffset(480, 560))
+
+	local title = Theme.label(m, "ШАХМАТЫ", UDim2.new(1, 0, 0, 52), UDim2.new(0, 0, 0, 18), nil, Theme.Fonts.Title)
+	title.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	Theme.gradient(title, Theme.Colors.accent, Theme.Colors.purple, 0)
+	local sub = Theme.label(m, "ChessRob • боты • друзья • рейтинг", UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 0, 78), nil, Theme.Fonts.BodySoft)
+	sub.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+
+	-- карточка игрока
+	local card = Theme.frame(m, UDim2.new(1, -40, 0, 84), UDim2.new(0, 20, 0, 112), "#FFFFFF", 16)
+	Theme.stroke(card, Theme.Colors.panelStroke, 1.5, 0.2)
+	S.playerAvatar = Theme.avatar(card, Theme.Colors.teal, "?", 52)
+	S.playerAvatar.Position = UDim2.fromOffset(14, 16)
+	S.playerName = Theme.label(card, "...", UDim2.fromOffset(220, 24), UDim2.fromOffset(78, 10), nil, Theme.Fonts.Body)
+	S.playerName.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	S.playerElo = Theme.label(card, "Эло: 1200", UDim2.fromOffset(220, 20), UDim2.fromOffset(78, 34), nil, Theme.Fonts.BodySoft)
+	S.playerElo.TextColor3 = Color3.fromHex(Theme.Colors.accentDark)
+	S.playerStats = Theme.label(card, "0 • 0 • 0", UDim2.fromOffset(220, 20), UDim2.fromOffset(78, 54), nil, Theme.Fonts.BodySoft)
+	S.playerStats.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+
+	-- контроль времени
+	local tcLabel = Theme.label(m, "Контроль времени", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 208), nil, Theme.Fonts.BodySoft)
+	tcLabel.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.tcChips = {}
+	local chipRow = Instance.new("Frame")
+	chipRow.Size = UDim2.new(1, -40, 0, 34)
+	chipRow.Position = UDim2.fromOffset(20, 230)
+	chipRow.BackgroundTransparency = 1
+	chipRow.Parent = m
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.Padding = UDim.new(0, 6)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = chipRow
+	for i, tc in ipairs(Util.TimeControls) do
+		local chip = Theme.button(chipRow, tc.label, UDim2.fromOffset(66, 34), UDim2.fromScale(0, 0), {
+			color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 14, radius = 10,
+			strokeColor = Theme.Colors.panelStroke,
+		})
+		chip.LayoutOrder = i
+		chip.MouseButton1Click:Connect(function()
+			UI.client.tc = tc.id
+			UI.refreshTcChips()
+			Theme.playSound("Notify", 1.4)
+		end)
+		S.tcChips[tc.id] = chip
+	end
+
+	-- кнопки
+	local playBot = Theme.button(m, "Играть с ботом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 290), {
+		color = Theme.Colors.accent, textSize = 22, radius = 16,
+	})
+	playBot.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1)
+		UI.showBots()
+	end)
+	local playFriend = Theme.button(m, "Играть с другом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 352), {
+		color = Theme.Colors.teal, textSize = 22, radius = 16,
+	})
+	playFriend.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1)
+		UI.showFriends()
+	end)
+	local help = Theme.button(m, "Как играть", UDim2.new(1, -40, 0, 40), UDim2.new(0, 20, 0, 424), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 12,
+		strokeColor = Theme.Colors.panelStroke,
+	})
+	help.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1.2)
+		S.help.Visible = true
+	end)
+
+	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 474), nil, Theme.Fonts.BodySoft)
+	hint.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	hint.TextXAlignment = Enum.TextXAlignment.Center
+end
+
+function UI.refreshTcChips()
+	for id, chip in pairs(S.tcChips or {}) do
+		local active = (UI.client.tc == id)
+		chip.BackgroundColor3 = Color3.fromHex(active and Theme.Colors.accent or "#FFFFFF")
+		chip.TextColor3 = Color3.fromHex(active and "#FFFFFF" or Theme.Colors.text)
+	end
+end
+
+function UI.setPlayerCard(data)
+	local name = data.name or "Игрок"
+	if S.playerAvatar then
+		local letter = string.sub(name, 1, 1)
+		local l = S.playerAvatar:FindFirstChildWhichIsA("TextLabel", true)
+		if l then
+			l.Text = letter
+		end
+	end
+	if S.playerName then
+		S.playerName.Text = name
+	end
+	if S.playerElo then
+		S.playerElo.Text = "Эло: " .. tostring(data.elo or 1200)
+	end
+	if S.playerStats then
+		S.playerStats.Text = string.format("Победы %d • Ничьи %d • Поражения %d",
+			data.wins or 0, data.draws or 0, data.losses or 0)
+	end
+end
+
+----------------------------------------------------------------
+-- Экран выбора бота
+----------------------------------------------------------------
+
+function UI.buildBotScreen()
+	local b = screen("bots", UI.container, UDim2.fromOffset(780, 600))
+	local back = Theme.button(b, "← Меню", UDim2.fromOffset(110, 36), UDim2.fromOffset(16, 14), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 15, radius = 10, strokeColor = Theme.Colors.panelStroke,
+	})
+	back.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1)
+		UI.showMain()
+	end)
+	local title = Theme.label(b, "Выбери бота", UDim2.fromOffset(300, 30), UDim2.fromOffset(140, 14), nil, Theme.Fonts.Header)
+	title.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	S.botTc = Theme.label(b, "", UDim2.fromOffset(200, 20), UDim2.fromOffset(600, 20), nil, Theme.Fonts.BodySoft)
+	S.botTc.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+
+	-- вкладки категорий
+	S.tierTabs = {}
+	local tabRow = Instance.new("Frame")
+	tabRow.Size = UDim2.new(1, -32, 0, 34)
+	tabRow.Position = UDim2.fromOffset(16, 52)
+	tabRow.BackgroundTransparency = 1
+	tabRow.Parent = b
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 6)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Parent = tabRow
+	for i, tier in ipairs(BotData.Tiers) do
+		local tab = Theme.button(tabRow, tier.name, UDim2.fromOffset(0, 32), UDim2.fromScale(0, 0), {
+			color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 13, radius = 10, strokeColor = Theme.Colors.panelStroke,
+		})
+		tab.LayoutOrder = i
+		tab.Size = UDim2.fromOffset(0, 32)
+		tab.MouseButton1Click:Connect(function()
+			UI.client.tier = tier.id
+			UI.refreshBotList(tier.id)
+			Theme.playSound("Notify", 1.2)
+		end)
+		S.tierTabs[tier.id] = tab
+	end
+
+	-- сетка карточек
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Size = UDim2.new(1, -32, 1, -100)
+	scroll.Position = UDim2.fromOffset(16, 94)
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ScrollBarThickness = 8
+	scroll.ScrollBarImageColor3 = Color3.fromHex(Theme.Colors.accent)
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.CanvasSize = UDim2.fromScale(0, 0)
+	scroll.Parent = b
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(240, 210)
+	grid.CellPadding = UDim2.fromOffset(10, 10)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = scroll
+	S.botGrid = scroll
+end
+
+function UI.refreshBotList(tier)
+	for _, child in ipairs(S.botGrid:GetChildren()) do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	for id, tab in pairs(S.tierTabs or {}) do
+		local active = (id == tier)
+		tab.BackgroundColor3 = Color3.fromHex(active and Theme.Colors.accent or "#FFFFFF")
+		tab.TextColor3 = Color3.fromHex(active and "#FFFFFF" or Theme.Colors.text)
+	end
+	local tc = Util.timeControl(UI.client.tc)
+	if S.botTc then
+		S.botTc.Text = "Контроль: " .. tc.label .. " (" .. tc.name .. ")"
+	end
+	local order = 0
+	for _, bot in ipairs(BotData.Bots) do
+		if tier == "all" or bot.tier == tier then
+			order = order + 1
+			UI.makeBotCard(S.botGrid, bot, order)
+		end
+	end
+end
+
+function UI.makeBotCard(parent, bot, order)
+	local card = Theme.frame(parent, UDim2.fromOffset(240, 210), UDim2.fromScale(0, 0), "#FFFFFF", 16)
+	card.LayoutOrder = order
+	Theme.stroke(card, Theme.Colors.panelStroke, 1.5, 0.2)
+	local av = Theme.avatar(card, bot.color, string.sub(bot.name, 1, 1), 50)
+	av.Position = UDim2.fromOffset(12, 12)
+	local name = Theme.label(card, bot.name, UDim2.fromOffset(160, 22), UDim2.fromOffset(72, 10), nil, Theme.Fonts.Header)
+	name.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	local elo = Theme.label(card, "Эло " .. tostring(bot.elo), UDim2.fromOffset(160, 18), UDim2.fromOffset(72, 32), nil, Theme.Fonts.BodySoft)
+	elo.TextColor3 = Color3.fromHex(Theme.Colors.accentDark)
+	local tag = Theme.pill(card, bot.tag or "", bot.color, UDim2.fromOffset(0, 22))
+	tag.Position = UDim2.fromOffset(72, 54)
+	local desc = Theme.label(card, bot.desc or "", UDim2.fromOffset(216, 54), UDim2.fromOffset(12, 70), nil, Theme.Fonts.BodySoft)
+	desc.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	desc.TextWrapped = true
+	desc.TextSize = 13
+	local btn = Theme.button(card, "В игру", UDim2.new(1, -24, 0, 38), UDim2.fromOffset(12, 150), {
+		color = bot.color, textSize = 16, radius = 12,
+	})
+	btn.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1)
+		UI.api.onPlayBot(bot.id)
+	end)
+end
+
+----------------------------------------------------------------
+-- Экран друзей
+----------------------------------------------------------------
+
+function UI.buildFriendsScreen()
+	local f = screen("friends", UI.container, UDim2.fromOffset(780, 600))
+	local back = Theme.button(f, "← Меню", UDim2.fromOffset(110, 36), UDim2.fromOffset(16, 14), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 15, radius = 10, strokeColor = Theme.Colors.panelStroke,
+	})
+	back.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1)
+		UI.showMain()
+	end)
+	local title = Theme.label(f, "Друзья и игроки", UDim2.fromOffset(400, 30), UDim2.fromOffset(140, 14), nil, Theme.Fonts.Header)
+	title.TextColor3 = Color3.fromHex(Theme.Colors.text)
+
+	local tc = Util.timeControl(UI.client.tc)
+	S.friendsTc = Theme.label(f, "Контроль: " .. tc.label, UDim2.fromOffset(220, 20), UDim2.fromOffset(580, 20), nil, Theme.Fonts.BodySoft)
+	S.friendsTc.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+
+	-- добавление друга
+	local input = Instance.new("TextBox")
+	input.Size = UDim2.fromOffset(240, 38)
+	input.Position = UDim2.fromOffset(16, 56)
+	input.BackgroundColor3 = Color3.fromHex("#FFFFFF")
+	input.Text = ""
+	input.PlaceholderText = "Имя игрока в Roblox"
+	input.Font = Theme.Fonts.Body
+	input.TextSize = 15
+	input.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	input.PlaceholderColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	input.BorderSizePixel = 0
+	input.ClearTextOnFocus = false
+	input.Parent = f
+	Theme.corner(input, 10)
+	Theme.stroke(input, Theme.Colors.panelStroke, 1.5, 0)
+	local add = Theme.button(f, "Добавить", UDim2.fromOffset(110, 38), UDim2.fromOffset(266, 56), {
+		color = Theme.Colors.teal, textSize = 15, radius = 10,
+	})
+	add.MouseButton1Click:Connect(function()
+		local name = Util.trim(input.Text)
+		if name ~= "" then
+			UI.api.onAddFriend(name)
+			input.Text = ""
+		end
+	end)
+
+	-- два списка
+	local leftTitle = Theme.label(f, "Мои друзья", UDim2.fromOffset(340, 22), UDim2.fromOffset(16, 106), nil, Theme.Fonts.Body)
+	leftTitle.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	local rightTitle = Theme.label(f, "Игроки на сервере", UDim2.fromOffset(360, 22), UDim2.fromOffset(410, 106), nil, Theme.Fonts.Body)
+	rightTitle.TextColor3 = Color3.fromHex(Theme.Colors.text)
+
+	local left = Instance.new("ScrollingFrame")
+	left.Size = UDim2.fromOffset(360, 420)
+	left.Position = UDim2.fromOffset(16, 132)
+	left.BackgroundColor3 = Color3.fromHex("#FFFFFF")
+	left.BackgroundTransparency = 0.05
+	left.BorderSizePixel = 0
+	left.ScrollBarThickness = 8
+	left.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	left.CanvasSize = UDim2.fromScale(0, 0)
+	left.Parent = f
+	Theme.corner(left, 14)
+	Theme.stroke(left, Theme.Colors.panelStroke, 1.5, 0.2)
+	local leftLayout = Instance.new("UIListLayout")
+	leftLayout.Padding = UDim.new(0, 6)
+	leftLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	leftLayout.Parent = left
+	S.friendsList = left
+
+	local right = Instance.new("ScrollingFrame")
+	right.Size = UDim2.fromOffset(360, 420)
+	right.Position = UDim2.fromOffset(404, 132)
+	right.BackgroundColor3 = Color3.fromHex("#FFFFFF")
+	right.BackgroundTransparency = 0.05
+	right.BorderSizePixel = 0
+	right.ScrollBarThickness = 8
+	right.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	right.CanvasSize = UDim2.fromScale(0, 0)
+	right.Parent = f
+	Theme.corner(right, 14)
+	Theme.stroke(right, Theme.Colors.panelStroke, 1.5, 0.2)
+	local rightLayout = Instance.new("UIListLayout")
+	rightLayout.Padding = UDim.new(0, 6)
+	rightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rightLayout.Parent = right
+	S.playersList = right
+end
+
+local function isOnline(uid)
+	for _, p in ipairs(UI.client.players or {}) do
+		if p.uid == uid then
+			return p
+		end
+	end
+	return nil
+end
+
+function UI.refreshFriends()
+	if not S.friendsList then
+		return
+	end
+	for _, c in ipairs(S.friendsList:GetChildren()) do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	for _, c in ipairs(S.playersList:GetChildren()) do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	local tc = Util.timeControl(UI.client.tc)
+	if S.friendsTc then
+		S.friendsTc.Text = "Контроль: " .. tc.label
+	end
+
+	local order = 0
+	for _, fr in ipairs(UI.client.friends or {}) do
+		order = order + 1
+		local row = Theme.frame(S.friendsList, UDim2.new(1, -12, 0, 52), UDim2.fromScale(0, 0), "#FFF9F0", 12)
+		row.LayoutOrder = order
+		Theme.stroke(row, Theme.Colors.panelStroke, 1, 0.3)
+		local online = isOnline(fr.uid)
+		local av = Theme.avatar(row, online and Theme.Colors.teal or "#B9B0A5", string.sub(fr.name or "?", 1, 1), 36)
+		av.Position = UDim2.fromOffset(8, 8)
+		local nm = Theme.label(row, fr.name or "?", UDim2.fromOffset(180, 20), UDim2.fromOffset(52, 4), nil, Theme.Fonts.Body)
+		nm.TextColor3 = Color3.fromHex(Theme.Colors.text)
+		local st = Theme.label(row, online and "в сети" or "не в сети", UDim2.fromOffset(180, 16), UDim2.fromOffset(52, 24), nil, Theme.Fonts.BodySoft)
+		st.TextColor3 = Color3.fromHex(online and Theme.Colors.green or Theme.Colors.textSoft)
+		if online then
+			local ch = Theme.button(row, "Вызвать", UDim2.fromOffset(80, 30), UDim2.fromOffset(236, 11), {
+				color = online.busy and "#D8CDBF" or Theme.Colors.accent, textSize = 13, radius = 9,
+			})
+			ch.MouseButton1Click:Connect(function()
+				if not online.busy then
+					UI.api.onChallenge(fr.uid)
+				end
+			end)
+		end
+		local rm = Theme.button(row, "✕", UDim2.fromOffset(30, 30), UDim2.fromOffset(318, 11), {
+			color = "#FFFFFF", textColor = Theme.Colors.red, textSize = 14, radius = 9, strokeColor = Theme.Colors.panelStroke,
+		})
+		rm.MouseButton1Click:Connect(function()
+			UI.api.onRemoveFriend(fr.uid)
+		end)
+	end
+
+	order = 0
+	for _, p in ipairs(UI.client.players or {}) do
+		if p.uid ~= UI.client.myUid then
+			order = order + 1
+			local row = Theme.frame(S.playersList, UDim2.new(1, -12, 0, 52), UDim2.fromScale(0, 0), "#FFF9F0", 12)
+			row.LayoutOrder = order
+			Theme.stroke(row, Theme.Colors.panelStroke, 1, 0.3)
+			local av = Theme.avatar(row, Theme.Colors.purple, string.sub(p.name or "?", 1, 1), 36)
+			av.Position = UDim2.fromOffset(8, 8)
+			local nm = Theme.label(row, p.name or "?", UDim2.fromOffset(200, 20), UDim2.fromOffset(52, 4), nil, Theme.Fonts.Body)
+			nm.TextColor3 = Color3.fromHex(Theme.Colors.text)
+			local st = Theme.label(row, p.busy and "в партии" or ("эло " .. tostring(p.elo or 1200)), UDim2.fromOffset(200, 16), UDim2.fromOffset(52, 24), nil, Theme.Fonts.BodySoft)
+			st.TextColor3 = Color3.fromHex(p.busy and Theme.Colors.textSoft or Theme.Colors.accentDark)
+			local ch = Theme.button(row, "Вызвать", UDim2.fromOffset(92, 30), UDim2.fromOffset(254, 11), {
+				color = p.busy and "#D8CDBF" or Theme.Colors.teal, textSize = 13, radius = 9,
+			})
+			ch.MouseButton1Click:Connect(function()
+				if not p.busy then
+					UI.api.onChallenge(p.uid)
+				end
+			end)
+		end
+	end
+end
+
+----------------------------------------------------------------
+-- Игровой экран
+----------------------------------------------------------------
+
+function UI.buildGameScreen()
+	local g = screen("game", UI.container, UDim2.fromOffset(940, 730))
+
+	-- верхняя панель (соперник)
+	S.topCard = Theme.frame(g, UDim2.new(1, -24, 0, 56), UDim2.fromOffset(12, 10), "#FFFFFF", 14)
+	Theme.stroke(S.topCard, Theme.Colors.panelStroke, 1.5, 0.2)
+	S.topAvatar = Theme.avatar(S.topCard, Theme.Colors.red, "?", 40)
+	S.topAvatar.Position = UDim2.fromOffset(10, 8)
+	S.topName = Theme.label(S.topCard, "Соперник", UDim2.fromOffset(300, 22), UDim2.fromOffset(60, 6), nil, Theme.Fonts.Body)
+	S.topName.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	S.topElo = Theme.label(S.topCard, "", UDim2.fromOffset(300, 18), UDim2.fromOffset(60, 28), nil, Theme.Fonts.BodySoft)
+	S.topElo.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.topClock = Theme.label(S.topCard, "0:00.0", UDim2.fromOffset(140, 34), UDim2.new(1, -150, 0, 11), nil, Theme.Fonts.Header)
+	S.topClock.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.topClock.TextXAlignment = Enum.TextXAlignment.Right
+
+	-- доска
+	local boardFrame = Theme.frame(g, UDim2.fromOffset(604, 604), UDim2.fromOffset(12, 74), "#B9834F", 18)
+	Theme.stroke(boardFrame, Theme.Colors.boardStroke, 3, 0)
+	S.boardFrame = boardFrame
+	local squaresLayer = Instance.new("Frame")
+	squaresLayer.Size = UDim2.fromOffset(BOARD, BOARD)
+	squaresLayer.Position = UDim2.fromOffset(22, 22)
+	squaresLayer.BackgroundTransparency = 1
+	squaresLayer.Parent = boardFrame
+	S.squaresLayer = squaresLayer
+	local hlLayer = Instance.new("Frame")
+	hlLayer.Size = UDim2.fromOffset(BOARD, BOARD)
+	hlLayer.Position = UDim2.fromOffset(22, 22)
+	hlLayer.BackgroundTransparency = 1
+	hlLayer.ZIndex = 2
+	hlLayer.Parent = boardFrame
+	S.hlLayer = hlLayer
+	local pieceLayer = Instance.new("Frame")
+	pieceLayer.Size = UDim2.fromOffset(BOARD, BOARD)
+	pieceLayer.Position = UDim2.fromOffset(22, 22)
+	pieceLayer.BackgroundTransparency = 1
+	pieceLayer.ZIndex = 3
+	pieceLayer.Parent = boardFrame
+	S.pieceLayer = pieceLayer
+
+	-- клетки
+	for sq = 0, 63 do
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.fromOffset(SQ, SQ)
+		btn.BackgroundColor3 = Color3.fromHex(Theme.Colors.boardLight)
+		btn.BorderSizePixel = 0
+		btn.AutoButtonColor = false
+		btn.Text = ""
+		btn.Parent = squaresLayer
+		btn.MouseButton1Click:Connect(function()
+			UI.api.onSquare(sq)
+		end)
+		btn.MouseEnter:Connect(function()
+			if selection.sq < 0 then
+				btn.BackgroundTransparency = 0.15
+			end
+		end)
+		btn.MouseLeave:Connect(function()
+			btn.BackgroundTransparency = 0
+		end)
+		board.squares[sq] = btn
+	end
+	UI.applyOrientation()
+
+	-- координаты
+	board.coords = {}
+	for i = 0, 7 do
+		local file = Theme.label(boardFrame, "", UDim2.fromOffset(20, 16), UDim2.fromScale(0, 0), nil, Theme.Fonts.BodySoft)
+		file.TextColor3 = Color3.fromHex("#FFF3E0")
+		file.TextXAlignment = Enum.TextXAlignment.Center
+		local rank = Theme.label(boardFrame, "", UDim2.fromOffset(16, 20), UDim2.fromScale(0, 0), nil, Theme.Fonts.BodySoft)
+		rank.TextColor3 = Color3.fromHex("#FFF3E0")
+		rank.TextXAlignment = Enum.TextXAlignment.Center
+		board.coords[i] = { file = file, rank = rank }
+	end
+	UI.updateCoords()
+
+	-- правая панель
+	local panel = Theme.frame(g, UDim2.fromOffset(300, 604), UDim2.fromOffset(632, 74), "#FFFFFF", 16)
+	Theme.stroke(panel, Theme.Colors.panelStroke, 1.5, 0.2)
+
+	local moveTitle = Theme.label(panel, "Ходы", UDim2.fromOffset(100, 22), UDim2.fromOffset(12, 8), nil, Theme.Fonts.Body)
+	moveTitle.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	local moves = Instance.new("ScrollingFrame")
+	moves.Size = UDim2.new(1, -24, 1, -220)
+	moves.Position = UDim2.fromOffset(12, 34)
+	moves.BackgroundColor3 = Color3.fromHex("#FFF9F0")
+	moves.BorderSizePixel = 0
+	moves.ScrollBarThickness = 6
+	moves.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	moves.CanvasSize = UDim2.fromScale(0, 0)
+	moves.Parent = panel
+	Theme.corner(moves, 10)
+	Theme.stroke(moves, Theme.Colors.panelStroke, 1, 0.3)
+	local movesLayout = Instance.new("UIListLayout")
+	movesLayout.Padding = UDim.new(0, 2)
+	movesLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	movesLayout.Parent = moves
+	S.movesList = moves
+
+	local btnResign = Theme.button(panel, "Сдаться", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 408), {
+		color = Theme.Colors.red, textSize = 16, radius = 12,
+	})
+	btnResign.MouseButton1Click:Connect(function()
+		UI.api.onResign()
+	end)
+	local btnDraw = Theme.button(panel, "Предложить ничью", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 456), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 15, radius = 12, strokeColor = Theme.Colors.panelStroke,
+	})
+	btnDraw.MouseButton1Click:Connect(function()
+		UI.api.onOfferDraw()
+	end)
+	local btnFlip = Theme.button(panel, "Перевернуть доску", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 504), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 15, radius = 12, strokeColor = Theme.Colors.panelStroke,
+	})
+	btnFlip.MouseButton1Click:Connect(function()
+		UI.api.onFlipBoard()
+	end)
+	local btnMenu = Theme.button(panel, "В меню", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 552), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 15, radius = 12, strokeColor = Theme.Colors.panelStroke,
+	})
+	btnMenu.MouseButton1Click:Connect(function()
+		UI.api.onLeave()
+	end)
+
+	-- нижняя панель (игрок)
+	S.bottomCard = Theme.frame(g, UDim2.new(1, -24, 0, 56), UDim2.fromOffset(12, 664), "#FFFFFF", 14)
+	Theme.stroke(S.bottomCard, Theme.Colors.panelStroke, 1.5, 0.2)
+	S.bottomAvatar = Theme.avatar(S.bottomCard, Theme.Colors.teal, "?", 40)
+	S.bottomAvatar.Position = UDim2.fromOffset(10, 8)
+	S.bottomName = Theme.label(S.bottomCard, "Вы", UDim2.fromOffset(300, 22), UDim2.fromOffset(60, 6), nil, Theme.Fonts.Body)
+	S.bottomName.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	S.bottomElo = Theme.label(S.bottomCard, "", UDim2.fromOffset(300, 18), UDim2.fromOffset(60, 28), nil, Theme.Fonts.BodySoft)
+	S.bottomElo.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.bottomClock = Theme.label(S.bottomCard, "0:00.0", UDim2.fromOffset(140, 34), UDim2.new(1, -150, 0, 11), nil, Theme.Fonts.Header)
+	S.bottomClock.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.bottomClock.TextXAlignment = Enum.TextXAlignment.Right
+
+	-- оверлей превращения пешки
+	local promo = Theme.frame(g, UDim2.fromOffset(320, 84), UDim2.fromScale(0.5, 0.5), "#FFFFFF", 16)
+	promo.AnchorPoint = Vector2.new(0.5, 0.5)
+	promo.Visible = false
+	promo.ZIndex = 10
+	Theme.stroke(promo, Theme.Colors.panelStroke, 2, 0)
+	S.promo = promo
+	local promoTitle = Theme.label(promo, "Пешка дошла! Выбери фигуру", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 8), nil, Theme.Fonts.Body)
+	promoTitle.TextXAlignment = Enum.TextXAlignment.Center
+	promoTitle.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	S.promoButtons = {}
+	local promoPieces = { { "q", "Ферзь" }, { "r", "Ладья" }, { "b", "Слон" }, { "n", "Конь" } }
+	for i, pp in ipairs(promoPieces) do
+		local b = Theme.button(promo, pp[2], UDim2.fromOffset(68, 40), UDim2.fromOffset(14 + (i - 1) * 76, 38), {
+			color = Theme.Colors.purple, textSize = 14, radius = 10,
+		})
+		b.ZIndex = 11
+		b.MouseButton1Click:Connect(function()
+			UI.hidePromotion()
+			UI.api.onPromotion(pp[1])
+		end)
+		S.promoButtons[pp[1]] = b
+	end
+
+	-- модальное окно результата
+	local over = Theme.frame(g, UDim2.fromOffset(380, 260), UDim2.fromScale(0.5, 0.5), "#FFFFFF", 20)
+	over.AnchorPoint = Vector2.new(0.5, 0.5)
+	over.Visible = false
+	over.ZIndex = 12
+	Theme.stroke(over, Theme.Colors.panelStroke, 2, 0)
+	S.over = over
+	S.overTitle = Theme.label(over, "Победа!", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 30), nil, Theme.Fonts.Title)
+	S.overTitle.TextXAlignment = Enum.TextXAlignment.Center
+	S.overTitle.TextColor3 = Color3.fromHex(Theme.Colors.green)
+	S.overReason = Theme.label(over, "", UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 82), nil, Theme.Fonts.BodySoft)
+	S.overReason.TextXAlignment = Enum.TextXAlignment.Center
+	S.overReason.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+	S.overElo = Theme.label(over, "", UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 106), nil, Theme.Fonts.Header)
+	S.overElo.TextXAlignment = Enum.TextXAlignment.Center
+	local rematch = Theme.button(over, "Реванш", UDim2.fromOffset(160, 44), UDim2.fromOffset(24, 150), {
+		color = Theme.Colors.accent, textSize = 18, radius = 12,
+	})
+	rematch.ZIndex = 13
+	rematch.MouseButton1Click:Connect(function()
+		UI.api.onRematch()
+	end)
+	local toMenu = Theme.button(over, "В меню", UDim2.fromOffset(160, 44), UDim2.fromOffset(196, 150), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 18, radius = 12, strokeColor = Theme.Colors.panelStroke,
+	})
+	toMenu.ZIndex = 13
+	toMenu.MouseButton1Click:Connect(function()
+		UI.api.onLeave()
+	end)
+
+	-- часы: цикл обновления
+	UI.startClockLoop()
+end
+
+function UI.applyOrientation()
+	local o = UI.client.orientation or "w"
+	for sq = 0, 63 do
+		local row, col = UI.visualRC(sq)
+		board.squares[sq].Position = UDim2.fromOffset(col * SQ, row * SQ)
+		local light = (row + col) % 2 == 0
+		board.squares[sq].BackgroundColor3 = Color3.fromHex(light and Theme.Colors.boardLight or Theme.Colors.boardDark)
+	end
+end
+
+function UI.visualRC(sq)
+	local o = UI.client.orientation or "w"
+	local f = Chess.fileOf(sq)
+	local r = Chess.rankOf(sq)
+	if o == "w" then
+		return 8 - r, f
+	end
+	return r - 1, 7 - f
+end
+
+function UI.squarePos(sq)
+	local row, col = UI.visualRC(sq)
+	return UDim2.fromOffset(col * SQ + SQ / 2, row * SQ + SQ / 2)
+end
+
+function UI.updateCoords()
+	local o = UI.client.orientation or "w"
+	for i = 0, 7 do
+		local fileIdx = (o == "w") and i or (7 - i)
+		local rankNum = (o == "w") and (8 - i) or (i + 1)
+		local c = board.coords[i]
+		c.file.Text = string.sub("abcdefgh", fileIdx + 1, fileIdx + 1)
+		c.file.Position = UDim2.fromOffset(22 + i * SQ + SQ / 2 - 10, 22 + BOARD + 4)
+		c.rank.Text = tostring(rankNum)
+		c.rank.Position = UDim2.fromOffset(4, 22 + i * SQ + SQ / 2 - 10)
+	end
+end
+
+function UI.flipBoard()
+	UI.client.orientation = (UI.client.orientation == "w") and "b" or "w"
+	UI.applyOrientation()
+	UI.updateCoords()
+	if UI.client.board then
+		UI.renderBoard(UI.client.board, nil, nil)
+	end
+end
+
+----------------------------------------------------------------
+-- Отрисовка доски
+----------------------------------------------------------------
+
+local function pieceLetter(piece)
+	return string.upper(piece)
+end
+
+local function makePiece(sq, piece, pop)
+	local white = Chess.colorOf(piece) == "w"
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromOffset(56, 56)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UI.squarePos(sq)
+	f.BackgroundColor3 = Color3.fromHex(white and Theme.Colors.pieceWhiteBg or Theme.Colors.pieceBlackBg)
+	f.BorderSizePixel = 0
+	f.ZIndex = 3
+	Theme.corner(f, 15)
+	Theme.stroke(f, white and Theme.Colors.pieceWhiteStroke or Theme.Colors.pieceBlackStroke, 2, 0)
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Text = pieceLetter(piece)
+	l.Font = Theme.Fonts.Header
+	l.TextSize = 32
+	l.TextColor3 = Color3.fromHex(white and Theme.Colors.pieceWhiteText or Theme.Colors.pieceBlackText)
+	l.BorderSizePixel = 0
+	l.Parent = f
+	f.Parent = S.pieceLayer
+	if pop then
+		f.Size = UDim2.fromOffset(0, 0)
+		Theme.tween(f, { Size = UDim2.fromOffset(56, 56) }, 0.22)
+	end
+	return f
+end
+
+local function clearHighlights()
+	for _, f in ipairs(lastHighlights) do
+		if f and f.Parent then
+			f:Destroy()
+		end
+	end
+	lastHighlights = {}
+end
+
+local function addHighlight(sq, color, mode)
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromOffset(SQ, SQ)
+	local row, col = UI.visualRC(sq)
+	f.Position = UDim2.fromOffset(col * SQ, row * SQ)
+	f.BorderSizePixel = 0
+	f.ZIndex = 2
+	if mode == "fill" then
+		f.BackgroundColor3 = Color3.fromHex(color)
+		f.BackgroundTransparency = 0.45
+	elseif mode == "dot" then
+		f.BackgroundColor3 = Color3.fromHex(color)
+		f.BackgroundTransparency = 0.3
+		Theme.corner(f, math.floor(SQ / 2))
+		f.Size = UDim2.fromOffset(22, 22)
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromOffset(col * SQ + SQ / 2, row * SQ + SQ / 2)
+	elseif mode == "ring" then
+		f.BackgroundTransparency = 1
+		Theme.stroke(f, color, 4, 0)
+	end
+	f.Parent = S.hlLayer
+	lastHighlights[#lastHighlights + 1] = f
+	return f
+end
+
+function UI.renderBoard(newBoard, lastMove, checkSq, oldBoard)
+	local old = oldBoard or {}
+	clearHighlights()
+	-- удалить исчезнувшие фигуры
+	for sq, pf in pairs(board.pieces) do
+		if newBoard[sq] ~= pf.piece then
+			board.pieces[sq] = nil
+			local f = pf.frame
+			Theme.tween(f, { Size = UDim2.fromOffset(0, 0) }, 0.14)
+			task.delay(0.15, function()
+				if f then
+					f:Destroy()
+				end
+			end)
+		end
+	end
+	-- создать новые
+	for sq = 0, 63 do
+		local p = newBoard[sq]
+		if p ~= "" and (not board.pieces[sq] or board.pieces[sq].piece ~= p) then
+			board.pieces[sq] = { piece = p, frame = makePiece(sq, p, true) }
+		end
+	end
+	-- анимация последнего хода
+	if lastMove and board.pieces[lastMove.to] then
+		local pf = board.pieces[lastMove.to]
+		if old[lastMove.from] and old[lastMove.from] ~= "" then
+			local samePiece = old[lastMove.from] == pf.piece
+			if samePiece or lastMove.promo ~= "" then
+				pf.frame.Position = UI.squarePos(lastMove.from)
+				Theme.tween(pf.frame, { Position = UI.squarePos(lastMove.to) }, 0.22, Enum.EasingStyle.Quart)
+			end
+		end
+	end
+	-- подсветка последнего хода
+	if lastMove then
+		addHighlight(lastMove.from, Theme.Colors.highlightMove, "fill")
+		addHighlight(lastMove.to, Theme.Colors.highlightMove, "fill")
+	end
+	-- шах
+	if checkSq then
+		addHighlight(checkSq, Theme.Colors.red, "fill")
+	end
+	-- выбранная клетка и цели
+	if selection.sq >= 0 then
+		addHighlight(selection.sq, Theme.Colors.green, "ring")
+		for sq in pairs(selection.targets) do
+			if newBoard[sq] ~= "" then
+				addHighlight(sq, Theme.Colors.red, "ring")
+			else
+				addHighlight(sq, Theme.Colors.green, "dot")
+			end
+		end
+	end
+	UI.client.board = newBoard
+end
+
+function UI.setSelected(sq, targets)
+	selection.sq = sq or -1
+	selection.targets = targets or {}
+	if UI.client.board then
+		local checkSq = UI.client.checkSq
+		UI.renderBoard(UI.client.board, UI.client.lastMove, checkSq)
+	end
+end
+
+function UI.clearSelection()
+	UI.setSelected(-1, {})
+end
+
+----------------------------------------------------------------
+-- Часы и список ходов
+----------------------------------------------------------------
+
+function UI.startClockLoop()
+	if UI.clockConnection then
+		return
+	end
+	UI.clockConnection = RunService.RenderStepped:Connect(function()
+		local c = UI.client.clocks
+		if not c then
+			return
+		end
+		local now = workspace:GetServerTimeNow()
+		local elapsed = (now - (c.serverTime or now)) * 1000
+		local function remaining(color)
+			if c.turn == color then
+				return (c[color] or 0) - elapsed
+			end
+			return c[color] or 0
+		end
+		local w = remaining("w")
+		local b = remaining("b")
+		local myColor = UI.client.myColor or "w"
+		local topColor = myColor == "w" and "b" or "w"
+		local topTime = topColor == "w" and w or b
+		local myTime = myColor == "w" and w or b
+		S.topClock.Text = Util.formatClock(topTime)
+		S.bottomClock.Text = Util.formatClock(myTime)
+		S.topClock.TextColor3 = Color3.fromHex(topColor == c.turn and Theme.Colors.clockActive or Theme.Colors.textSoft)
+		S.bottomClock.TextColor3 = Color3.fromHex(myColor == c.turn and Theme.Colors.clockActive or Theme.Colors.textSoft)
+		if topTime < 10000 and topColor == c.turn then
+			S.topClock.TextColor3 = Color3.fromHex(Theme.Colors.red)
+		end
+		if myTime < 10000 and myColor == c.turn then
+			S.bottomClock.TextColor3 = Color3.fromHex(Theme.Colors.red)
+		end
+	end)
+end
+
+function UI.setClockSnapshot(clocks)
+	UI.client.clocks = clocks
+end
+
+function UI.refreshMoveList(sanLog)
+	if not S.movesList then
+		return
+	end
+	for _, c in ipairs(S.movesList:GetChildren()) do
+		if c:IsA("TextLabel") then
+			c:Destroy()
+		end
+	end
+	local row = 0
+	for i = 1, #sanLog, 2 do
+		row = row + 1
+		local num = Theme.label(S.movesList, string.format("%d.", math.floor((i + 1) / 2)), UDim2.fromOffset(30, 20), UDim2.fromScale(0, 0), nil, Theme.Fonts.BodySoft)
+		num.LayoutOrder = row * 3
+		num.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
+		local w = Theme.label(S.movesList, sanLog[i] or "", UDim2.fromOffset(100, 20), UDim2.fromScale(0, 0), nil, Theme.Fonts.Body)
+		w.LayoutOrder = row * 3 + 1
+		w.TextColor3 = Color3.fromHex(Theme.Colors.text)
+		local b = Theme.label(S.movesList, sanLog[i + 1] or "", UDim2.fromOffset(100, 20), UDim2.fromScale(0, 0), nil, Theme.Fonts.Body)
+		b.LayoutOrder = row * 3 + 2
+		b.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	end
+	task.defer(function()
+		S.movesList.CanvasPosition = Vector2.new(0, S.movesList.AbsoluteCanvasSize.Y)
+	end)
+end
+
+----------------------------------------------------------------
+-- Оверлеи
+----------------------------------------------------------------
+
+function UI.showPromotion()
+	S.promo.Visible = true
+end
+
+function UI.hidePromotion()
+	S.promo.Visible = false
+end
+
+local reasonText = {
+	checkmate = "Мат",
+	stalemate = "Пат",
+	resignation = "Соперник сдался",
+	timeout = "Время вышло",
+	abandonment = "Соперник покинул игру",
+	threefold = "Троекратное повторение позиции",
+	fifty = "Правило пятидесяти ходов",
+	material = "Недостаточно материала",
+	agreement = "Ничья по соглашению",
+}
+
+function UI.showGameOver(payload)
+	local myColor = UI.client.myColor
+	local winner = payload.result and payload.result.winner
+	local title, color
+	if winner == nil then
+		title, color = "Ничья", Theme.Colors.textSoft
+	elseif winner == myColor then
+		title, color = "Победа!", Theme.Colors.green
+	else
+		title, color = "Поражение", Theme.Colors.red
+	end
+	S.overTitle.Text = title
+	S.overTitle.TextColor3 = Color3.fromHex(color)
+	local reason = payload.result and payload.result.reason or ""
+	S.overReason.Text = reasonText[reason] or ""
+	local delta = 0
+	if payload.white and payload.white.eloDelta and myColor == "w" then
+		delta = payload.white.eloDelta
+	end
+	if payload.black and payload.black.eloDelta and myColor == "b" then
+		delta = payload.black.eloDelta
+	end
+	if winner == nil then
+		S.overElo.Text = "Эло: " .. (delta >= 0 and "+" or "") .. tostring(delta)
+	elseif delta >= 0 then
+		S.overElo.Text = "Эло: +" .. tostring(delta)
+	else
+		S.overElo.Text = "Эло: " .. tostring(delta)
+	end
+	S.overElo.TextColor3 = Color3.fromHex(delta >= 0 and Theme.Colors.green or Theme.Colors.red)
+	S.over.Visible = true
+	if winner == myColor then
+		Theme.winJingle()
+	else
+		Theme.playSound("Lose", 1)
+	end
+end
+
+function UI.hideGameOver()
+	S.over.Visible = false
+end
+
+----------------------------------------------------------------
+-- Помощь
+----------------------------------------------------------------
+
+function UI.buildHelp()
+	local h = Theme.frame(UI.container, UDim2.fromOffset(560, 480), UDim2.fromScale(0.5, 0.5), Theme.Colors.panel, 20)
+	h.AnchorPoint = Vector2.new(0.5, 0.5)
+	h.Visible = false
+	h.ZIndex = 20
+	Theme.stroke(h, Theme.Colors.panelStroke, 2, 0)
+	S.help = h
+	local title = Theme.label(h, "Как играть", UDim2.new(1, 0, 0, 32), UDim2.fromOffset(0, 16), nil, Theme.Fonts.Header)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	title.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	local text = [[Цель — поставить мат королю соперника.
+
+• Нажмите на фигуру, затем на подсвеченную клетку.
+• Зелёная точка — обычный ход, красное кольцо — взятие.
+• У каждого игрока свой таймер: время идёт, только пока ваш ход.
+• Когда пешка доходит до конца доски, она превращается в фигуру.
+
+Режимы:
+• Игра с ботом — 27 ботов от гроссмейстера до смешных.
+• Игра с другом — добавьте игрока в друзья и бросьте вызов.
+
+Рейтинг Эло растёт за победы и падает за поражения.
+Боты запоминают ваши ходы и подстраиваются под ваш стиль!]]
+	local body = Theme.label(h, text, UDim2.new(1, -40, 1, -90), UDim2.fromOffset(20, 56), nil, Theme.Fonts.BodySoft)
+	body.TextXAlignment = Enum.TextXAlignment.Left
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	body.TextWrapped = true
+	body.TextColor3 = Color3.fromHex(Theme.Colors.text)
+	local close = Theme.button(h, "Понятно", UDim2.fromOffset(140, 40), UDim2.fromScale(0.5, 1), UDim2.new(0, 0, 0, -50), {
+		color = Theme.Colors.accent, textSize = 16, radius = 12,
+	})
+	close.AnchorPoint = Vector2.new(0.5, 1)
+	close.MouseButton1Click:Connect(function()
+		h.Visible = false
+	end)
+end
+
+----------------------------------------------------------------
+-- Уведомления (тосты)
+----------------------------------------------------------------
+
+function UI.buildToasts()
+	local t = Instance.new("Frame")
+	t.Name = "Toasts"
+	t.Size = UDim2.fromOffset(320, 400)
+	t.Position = UDim2.new(1, -336, 0, 12)
+	t.BackgroundTransparency = 1
+	t.ZIndex = 30
+	t.Parent = UI.container
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 8)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.VerticalAlignment = Enum.VerticalAlignment.Top
+	layout.Parent = t
+	S.toasts = t
+end
+
+function UI.toast(text, kind, buttons)
+	local t = Theme.frame(S.toasts, UDim2.new(1, 0, 0, 0), UDim2.fromScale(0, 0), "#FFFFFF", 14)
+	t.Size = UDim2.new(1, 0, 0, buttons and 92 or 54)
+	Theme.stroke(t, kind == "error" and Theme.Colors.red or Theme.Colors.panelStroke, 2, 0)
+	local l = Theme.label(t, text, UDim2.new(1, -20, 0, 0), UDim2.fromOffset(10, 8), nil, Theme.Fonts.BodySoft)
+	l.TextColor3 = Color3.fromHex(kind == "error" and Theme.Colors.red or Theme.Colors.text)
+	l.TextWrapped = true
+	if buttons then
+		l.Size = UDim2.new(1, -20, 0, 40)
+		for i, bt in ipairs(buttons) do
+			local b = Theme.button(t, bt.label, UDim2.fromOffset(120, 32), UDim2.fromOffset(10 + (i - 1) * 140, 50), {
+				color = bt.color or Theme.Colors.accent, textSize = 14, radius = 9,
+			})
+			b.MouseButton1Click:Connect(function()
+				bt.onClick()
+				t:Destroy()
+			end)
+		end
+	end
+	task.delay(buttons and 25 or 4, function()
+		if t and t.Parent then
+			Theme.tween(t, { BackgroundTransparency = 1 }, 0.3)
+			task.delay(0.35, function()
+				if t then
+					t:Destroy()
+				end
+			end)
+		end
+	end)
+end
+
+function UI.toastChallenge(data)
+	UI.toast(data.fromName .. " бросает вам вызов (" .. data.tcLabel .. ")", "info", {
+		{ label = "Принять", color = Theme.Colors.green, onClick = function()
+			UI.api.onAnswerChallenge(data.id, true)
+		end },
+		{ label = "Отклонить", color = "#D8CDBF", onClick = function()
+			UI.api.onAnswerChallenge(data.id, false)
+		end },
+	})
+	Theme.playSound("Notify", 1.1)
+end
+
+function UI.toastFriendRequest(data)
+	UI.toast(data.fromName .. " хочет стать вашим другом", "info", {
+		{ label = "Принять", color = Theme.Colors.green, onClick = function()
+			UI.api.onAnswerFriend(data.id, true)
+		end },
+		{ label = "Отклонить", color = "#D8CDBF", onClick = function()
+			UI.api.onAnswerFriend(data.id, false)
+		end },
+	})
+	Theme.playSound("Notify", 1.1)
+end
+
+function UI.toastDrawOffer(data)
+	UI.toast("Соперник предлагает ничью", "info", {
+		{ label = "Принять", color = Theme.Colors.green, onClick = function()
+			UI.api.onAnswerDraw(true)
+		end },
+		{ label = "Отклонить", color = "#D8CDBF", onClick = function()
+			UI.api.onAnswerDraw(false)
+		end },
+	})
+end
+
+return UI
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerScriptService" referent="RBX14FEB715254146BA8B18B29BF514918B">
+		<Properties>
+			<string name="Name">ServerScriptService</string>
+		</Properties>
+		<Item class="Script" referent="RBX4A8DDCA7FFD44D1AB12D3EA904A50F7C">
+			<Properties>
+				<string name="Name">ChessServer</string>
+				<bool name="Disabled">false</bool>
+				<ProtectedString name="Source"><![CDATA[-- ServerScript.lua — серверная логика ChesseRob (ServerScriptService).
+-- Авторитетное состояние партий, часы, Эло, друзья, вызовы и боты.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+
+local Chess = require(ReplicatedStorage:WaitForChild("Chess"))
+local Util = require(ReplicatedStorage:WaitForChild("Util"))
+local Elo = require(ReplicatedStorage:WaitForChild("Elo"))
+local BotData = require(ReplicatedStorage:WaitForChild("BotData"))
+local BotEngine = require(ReplicatedStorage:WaitForChild("BotEngine"))
+
+math.randomseed(os.time())
+
+----------------------------------------------------------------
+-- Удалённые события
+----------------------------------------------------------------
+
+local folder = ReplicatedStorage:FindFirstChild("ChessRemotes")
+if not folder then
+	folder = Instance.new("Folder")
+	folder.Name = "ChessRemotes"
+	folder.Parent = ReplicatedStorage
+end
+
+local remotes = {}
+for _, name in pairs(Util.Remotes) do
+	local ev = folder:FindFirstChild(name)
+	if not ev then
+		ev = Instance.new("RemoteEvent")
+		ev.Name = name
+		ev.Parent = folder
+	end
+	remotes[name] = ev
+end
+
+local function send(player, name, payload)
+	if player and player.Parent then
+		remotes[name]:FireClient(player, payload)
+	end
+end
+
+local function toast(player, text, kind)
+	send(player, "Toast", { text = text, kind = kind or "info" })
+end
+
+local function fail(player, text)
+	send(player, "Error", { text = text })
+end
+
+----------------------------------------------------------------
+-- Хранилище данных игроков
+----------------------------------------------------------------
+
+local store
+do
+	local ok, res = pcall(function()
+		return DataStoreService:GetDataStore("ChesseRobPlayers_v1")
+	end)
+	if ok then
+		store = res
+	else
+		warn("[ChesseRob] DataStore недоступен, данные не сохранятся: " .. tostring(res))
+	end
+end
+
+local function defaultData()
+	return { elo = 1200, wins = 0, draws = 0, losses = 0, friends = {} }
+end
+
+local function loadData(player)
+	local data = defaultData()
+	if store then
+		local ok, saved = pcall(function()
+			return store:GetAsync("u_" .. player.UserId)
+		end)
+		if ok and type(saved) == "table" then
+			for k, v in pairs(saved) do
+				data[k] = v
+			end
+		elseif not ok then
+			warn("[ChesseRob] не удалось загрузить данные: " .. tostring(saved))
+		end
+	end
+	data.friends = data.friends or {}
+	return data
+end
+
+local function saveData(rec)
+	if store and rec then
+		pcall(function()
+			store:SetAsync("u_" .. rec.uid, rec.data)
+		end)
+	end
+end
+
+----------------------------------------------------------------
+-- Состояние сервера
+----------------------------------------------------------------
+
+local online = {}      -- uid -> rec { uid, name, player, data, match }
+local matches = {}     -- matchId -> match
+local challenges = {}  -- id -> { id, from, to, tc }
+local friendReqs = {}  -- id -> { id, from, to }
+local memory = {}      -- uid -> { dest = {sq=n}, lost = {sq=n}, openings = {uci=n} } (на сессию)
+local nextId = 0
+
+local function newId()
+	nextId = nextId + 1
+	return nextId
+end
+
+local function roster()
+	local list = {}
+	for _, rec in pairs(online) do
+		list[#list + 1] = {
+			uid = rec.uid,
+			name = rec.name,
+			elo = rec.data.elo,
+			busy = rec.match ~= nil,
+		}
+	end
+	return list
+end
+
+local function broadcastRoster()
+	local list = roster()
+	for _, rec in pairs(online) do
+		send(rec.player, "Roster", { players = list })
+	end
+end
+
+local function publicEntry(e)
+	return {
+		uid = e.uid,
+		name = e.name,
+		elo = e.elo,
+		isBot = e.isBot,
+		botId = e.botId,
+		eloDelta = e.eloDelta or 0,
+	}
+end
+
+local function otherColor(c)
+	return c == "w" and "b" or "w"
+end
+
+local function entryOf(m, color)
+	return color == "w" and m.white or m.black
+end
+
+local function snapshotClocks(m)
+	local now = tick()
+	local turn = m.state.turn
+	local c = { w = m.clocks.w, b = m.clocks.b, turn = turn, serverTime = workspace:GetServerTimeNow() }
+	c[turn] = m.clocks[turn] - (now - m.turnStart) * 1000
+	return c
+end
+
+local function statePayload(m)
+	local board = {}
+	for i = 0, 63 do
+		board[i] = m.state.board[i] or ""
+	end
+	return {
+		board = board,
+		turn = m.state.turn,
+		castling = m.state.castling,
+		ep = m.state.ep,
+		halfmove = m.state.halfmove,
+		fullmove = m.state.fullmove,
+	}
+end
+
+local function lastMovePayload(mv)
+	if not mv then
+		return nil
+	end
+	return {
+		from = mv.from,
+		to = mv.to,
+		piece = mv.piece,
+		captured = mv.captured,
+		promo = mv.promo,
+	}
+end
+
+local function humanRecs(m)
+	local list = {}
+	for _, e in ipairs({ m.white, m.black }) do
+		if not e.isBot and e.rec then
+			list[#list + 1] = e.rec
+		end
+	end
+	return list
+end
+
+local function sendMatchStart(m)
+	for _, color in ipairs({ "w", "b" }) do
+		local e = entryOf(m, color)
+		if e.rec then
+			send(e.rec.player, "MatchStart", {
+				matchId = m.id,
+				status = m.status,
+				white = publicEntry(m.white),
+				black = publicEntry(m.black),
+				tc = m.tc,
+				yourColor = color,
+				state = statePayload(m),
+				lastMove = lastMovePayload(m.lastMove),
+				sanLog = m.sanLog,
+				clocks = snapshotClocks(m),
+			})
+		end
+	end
+end
+
+local function sendUpdate(m)
+	local payload = {
+		matchId = m.id,
+		status = m.status,
+		result = m.result,
+		state = statePayload(m),
+		lastMove = lastMovePayload(m.lastMove),
+		sanLog = m.sanLog,
+		clocks = snapshotClocks(m),
+		white = publicEntry(m.white),
+		black = publicEntry(m.black),
+	}
+	for _, rec in ipairs(humanRecs(m)) do
+		send(rec.player, "GameUpdate", payload)
+	end
+end
+
+----------------------------------------------------------------
+-- Профиль игрока для ботов
+----------------------------------------------------------------
+
+local function memFor(uid)
+	local mem = memory[uid]
+	if not mem then
+		mem = { dest = {}, lost = {}, openings = {} }
+		memory[uid] = mem
+	end
+	return mem
+end
+
+local function buildProfile(uid)
+	local mem = memFor(uid)
+	local hot, weak, topOpening, topCount = {}, {}, nil, 0
+	for sq, n in pairs(mem.dest) do
+		if n >= 2 then
+			hot[sq] = true
+		end
+	end
+	for sq, n in pairs(mem.lost) do
+		if n >= 1 then
+			weak[sq] = true
+		end
+	end
+	for uci, n in pairs(mem.openings) do
+		if n > topCount then
+			topOpening, topCount = uci, n
+		end
+	end
+	return { hotSquares = hot, weakSquares = weak, topOpening = topOpening }
+end
+
+----------------------------------------------------------------
+-- Завершение партии и Эло
+----------------------------------------------------------------
+
+local function finishMatch(m, winner, reason)
+	if m.status == "finished" then
+		return
+	end
+	m.status = "finished"
+	m.result = { winner = winner, reason = reason }
+
+	local w, b = m.white, m.black
+	local scoreW = winner == "w" and 1 or (winner == "b" and 0 or 0.5)
+
+	-- Эло считаем от рейтингов до партии
+	local eloW, eloB = w.elo, b.elo
+	for _, pair in ipairs({ { w, eloB, scoreW, "w" }, { b, eloW, 1 - scoreW, "b" } }) do
+		local e, oppElo, score = pair[1], pair[2], pair[3]
+		if not e.isBot and e.rec then
+			local d = e.rec.data
+			local games = (d.wins or 0) + (d.draws or 0) + (d.losses or 0)
+			local newElo = math.max(100, Elo.update(d.elo, oppElo, score, games))
+			e.eloDelta = newElo - d.elo
+			d.elo = newElo
+			if score == 1 then
+				d.wins = (d.wins or 0) + 1
+			elseif score == 0 then
+				d.losses = (d.losses or 0) + 1
+			else
+				d.draws = (d.draws or 0) + 1
+			end
+			e.elo = newElo
+		end
+	end
+
+	sendUpdate(m)
+	for _, rec in ipairs(humanRecs(m)) do
+		rec.match = nil
+		send(rec.player, "EloUpdate", { elo = rec.data.elo })
+		saveData(rec)
+	end
+	matches[m.id] = nil
+	broadcastRoster()
+end
+
+----------------------------------------------------------------
+-- Ходы и часы
+----------------------------------------------------------------
+
+local function uciOf(mv)
+	return Chess.squareName(mv.from) .. Chess.squareName(mv.to)
+end
+
+local scheduleBotMove
+
+local function applyMove(m, mv)
+	local now = tick()
+	local mover = m.state.turn
+	local remaining = m.clocks[mover] - (now - m.turnStart) * 1000
+	if remaining <= 0 then
+		finishMatch(m, otherColor(mover), "timeout")
+		return false
+	end
+
+	-- Часы: ушедшее время списывается с ходящего, затем добавляется инкремент.
+	m.clocks[mover] = remaining + (m.inc or 0)
+
+	local san = Chess.moveToSAN(m.state, mv)
+	local moverEntry = entryOf(m, mover)
+	local oppEntry = entryOf(m, otherColor(mover))
+
+	-- Память о игроке (только в партиях с ботом)
+	if m.vsBot then
+		local human = moverEntry.isBot and oppEntry or moverEntry
+		local mem = memFor(human.uid)
+		if not moverEntry.isBot then
+			mem.dest[mv.to] = (mem.dest[mv.to] or 0) + 1
+			if #m.history == 0 then
+				local u = uciOf(mv)
+				mem.openings[u] = (mem.openings[u] or 0) + 1
+			end
+		elseif mv.captured ~= "" then
+			mem.lost[mv.to] = (mem.lost[mv.to] or 0) + 1
+		end
+	end
+
+	local ns = Chess.makeMove(m.state, mv)
+	m.state = ns
+	m.turnStart = now
+	m.history[#m.history + 1] = uciOf(mv)
+	m.sanLog[#m.sanLog + 1] = san
+	m.lastMove = mv
+	m.repCounts[ns.key] = (m.repCounts[ns.key] or 0) + 1
+	m.drawOffer = nil
+
+	local st, winner, reason = Chess.gameStatus(ns, m.repCounts)
+	if st ~= "ongoing" then
+		m.state = ns
+		finishMatch(m, winner, reason)
+	else
+		sendUpdate(m)
+		scheduleBotMove(m)
+	end
+	return true
+end
+
+scheduleBotMove = function(m)
+	if m.status ~= "active" then
+		return
+	end
+	local color = m.state.turn
+	local e = entryOf(m, color)
+	if not e.isBot then
+		return
+	end
+	task.spawn(function()
+		-- короткая пауза, чтобы бот не «думал» мгновенно
+		task.wait(0.6 + math.random() * 0.5)
+		if m.status ~= "active" or m.state.turn ~= color then
+			return
+		end
+		local humanUid = entryOf(m, otherColor(color)).uid
+		local ok, mv = pcall(function()
+			local profile = buildProfile(humanUid)
+			return BotEngine.chooseMove(e.bot, m.state, {
+				history = m.history,
+				lastMove = m.lastMove,
+				budget = e.bot.budget,
+				profile = profile,
+				repCounts = m.repCounts,
+			})
+		end)
+		if not ok then
+			warn("[ChesseRob] ошибка бота: " .. tostring(mv))
+			return
+		end
+		if not mv then
+			return
+		end
+		applyMove(m, mv)
+		-- после хода бота, если партия продолжается и ход снова бота — не случится
+	end)
+end
+
+-- Контроль флажка: отслеживаем, у кого закончилось время.
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		local now = tick()
+		for _, m in pairs(matches) do
+			if m.status == "active" then
+				local turn = m.state.turn
+				local remaining = m.clocks[turn] - (now - m.turnStart) * 1000
+				if remaining <= 0 then
+					finishMatch(m, otherColor(turn), "timeout")
+				end
+			end
+		end
+	end
+end)
+
+----------------------------------------------------------------
+-- Создание партий
+----------------------------------------------------------------
+
+local function startMatch(e1, e2, tcId, vsBot)
+	local tc = Util.timeControl(tcId) or Util.TimeControls[3]
+	local m = {
+		id = newId(),
+		status = "active",
+		white = e1,
+		black = e2,
+		tc = tc.id,
+		inc = tc.inc,
+		vsBot = vsBot,
+		state = Chess.startpos(),
+		history = {},
+		sanLog = {},
+		lastMove = nil,
+		clocks = { w = tc.base, b = tc.base },
+		turnStart = tick(),
+		repCounts = {},
+		result = nil,
+		drawOffer = nil,
+	}
+	m.repCounts[m.state.key] = 1
+	matches[m.id] = m
+	for _, e in ipairs({ e1, e2 }) do
+		if e.rec then
+			e.rec.match = m
+		end
+	end
+	sendMatchStart(m)
+	broadcastRoster()
+	scheduleBotMove(m)
+	return m
+end
+
+local function humanEntry(rec)
+	return { uid = rec.uid, name = rec.name, elo = rec.data.elo, isBot = false, rec = rec }
+end
+
+local function botEntry(bot)
+	return {
+		uid = "bot:" .. bot.id,
+		name = bot.name,
+		elo = bot.elo,
+		isBot = true,
+		botId = bot.id,
+		bot = bot,
+	}
+end
+
+local function randomColorPair(a, b)
+	if math.random() < 0.5 then
+		return a, b
+	end
+	return b, a
+end
+
+----------------------------------------------------------------
+-- Обработчики клиентских событий
+----------------------------------------------------------------
+
+local function recOf(player)
+	return online[player.UserId]
+end
+
+local function rejectIfBusy(rec, player)
+	if rec.match then
+		fail(player, "Вы уже в партии")
+		return true
+	end
+	return false
+end
+
+remotes.StartBotMatch.OnServerEvent:Connect(function(player, args)
+	local ok, err = pcall(function()
+		local rec = recOf(player)
+		if not rec or rejectIfBusy(rec, player) then
+			return
+		end
+		local bot = type(args) == "table" and BotData.BotById[args.botId]
+		if not bot then
+			return fail(player, "Бот не найден")
+		end
+		local a, b = randomColorPair(humanEntry(rec), botEntry(bot))
+		startMatch(a, b, args.tc, true)
+	end)
+	if not ok then
+		warn("[ChesseRob] StartBotMatch: " .. tostring(err))
+	end
+end)
+
+remotes.ChallengePlayer.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or rejectIfBusy(rec, player) or type(args) ~= "table" then
+		return
+	end
+	local target = online[args.targetUid]
+	if not target then
+		return fail(player, "Игрок не в сети")
+	end
+	if target.uid == rec.uid then
+		return fail(player, "Нельзя вызвать самого себя")
+	end
+	if target.match then
+		return fail(player, target.name .. " сейчас в партии")
+	end
+	local tc = Util.timeControl(args.tc) or Util.TimeControls[3]
+	local id = newId()
+	challenges[id] = { id = id, from = rec, to = target, tc = tc.id }
+	send(target.player, "ChallengeReceived", {
+		id = id,
+		fromName = rec.name,
+		fromUid = rec.uid,
+		tcLabel = tc.label,
+	})
+	toast(player, "Вызов отправлен: " .. target.name, "info")
+	task.delay(60, function()
+		if challenges[id] then
+			challenges[id] = nil
+		end
+	end)
+end)
+
+remotes.AnswerChallenge.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or type(args) ~= "table" then
+		return
+	end
+	local ch = challenges[args.id]
+	if not ch or ch.to ~= rec then
+		return
+	end
+	challenges[args.id] = nil
+	if not args.accept then
+		send(ch.from.player, "ChallengeResolved", { accepted = false, byName = rec.name })
+		return
+	end
+	if ch.from.match or rec.match or not online[ch.from.uid] then
+		return fail(player, "Вызов больше недействителен")
+	end
+	send(ch.from.player, "ChallengeResolved", { accepted = true, byName = rec.name })
+	local a, b = randomColorPair(humanEntry(ch.from), humanEntry(rec))
+	startMatch(a, b, ch.tc, false)
+end)
+
+remotes.AddFriend.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or type(args) ~= "table" or type(args.username) ~= "string" then
+		return
+	end
+	local wanted = string.lower(Util.trim(args.username))
+	local target
+	for _, other in pairs(online) do
+		if string.lower(other.name) == wanted then
+			target = other
+			break
+		end
+	end
+	if not target then
+		return fail(player, "Игрок с таким ником не в сети")
+	end
+	if target.uid == rec.uid then
+		return fail(player, "Это вы самі")
+	end
+	for _, f in ipairs(rec.data.friends) do
+		if f.uid == target.uid then
+			return toast(player, target.name .. " уже в друзьях", "info")
+		end
+	end
+	local id = newId()
+	friendReqs[id] = { id = id, from = rec, to = target }
+	send(target.player, "FriendRequest", { id = id, fromName = rec.name, fromUid = rec.uid })
+	toast(player, "Запрос отправлен: " .. target.name, "info")
+end)
+
+local function sendFriendList(rec)
+	send(rec.player, "FriendList", { friends = rec.data.friends })
+end
+
+remotes.AnswerFriend.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or type(args) ~= "table" then
+		return
+	end
+	local req = friendReqs[args.id]
+	if not req or req.to ~= rec then
+		return
+	end
+	friendReqs[args.id] = nil
+	if not args.accept then
+		return
+	end
+	local a, b = req.from, req.to
+	local function add(me, other)
+		for _, f in ipairs(me.data.friends) do
+			if f.uid == other.uid then
+				return
+			end
+		end
+		table.insert(me.data.friends, { uid = other.uid, name = other.name })
+	end
+	add(a, b)
+	add(b, a)
+	sendFriendList(a)
+	sendFriendList(b)
+	toast(a.player, b.name .. " теперь ваш друг", "info")
+	toast(b.player, a.name .. " теперь ваш друг", "info")
+	saveData(a)
+	saveData(b)
+end)
+
+remotes.RemoveFriend.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or type(args) ~= "table" then
+		return
+	end
+	for i, f in ipairs(rec.data.friends) do
+		if f.uid == args.uid then
+			table.remove(rec.data.friends, i)
+			break
+		end
+	end
+	sendFriendList(rec)
+	saveData(rec)
+end)
+
+remotes.MakeMove.OnServerEvent:Connect(function(player, args)
+	local ok, err = pcall(function()
+		local rec = recOf(player)
+		if not rec or not rec.match or type(args) ~= "table" then
+			return
+		end
+		local m = rec.match
+		if m.id ~= args.matchId or m.status ~= "active" then
+			return
+		end
+		local myColor = m.white.rec == rec and "w" or "b"
+		if m.state.turn ~= myColor then
+			return fail(player, "Сейчас не ваш ход")
+		end
+		local promo = type(args.promo) == "string" and string.lower(args.promo) or ""
+		local chosen, fallback
+		for _, mv in ipairs(Chess.legalMovesFrom(m.state, args.from)) do
+			if mv.to == args.to then
+				if mv.promo == "" or mv.promo == promo then
+					chosen = mv
+					break
+				elseif promo == "" and mv.promo == "q" then
+					fallback = mv
+				end
+			end
+		end
+		chosen = chosen or fallback
+		if not chosen then
+			return fail(player, "Недопустимый ход")
+		end
+		applyMove(m, chosen)
+	end)
+	if not ok then
+		warn("[ChesseRob] MakeMove: " .. tostring(err))
+	end
+end)
+
+remotes.Resign.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or not rec.match then
+		return
+	end
+	local m = rec.match
+	local myColor = m.white.rec == rec and "w" or "b"
+	finishMatch(m, otherColor(myColor), "resignation")
+end)
+
+remotes.OfferDraw.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or not rec.match then
+		return
+	end
+	local m = rec.match
+	if m.status ~= "active" then
+		return
+	end
+	local myColor = m.white.rec == rec and "w" or "b"
+	local opp = entryOf(m, otherColor(myColor))
+	if opp.isBot then
+		-- бот принимает ничью, если позиция примерно равна
+		if math.abs(BotEngine.evaluate(m.state, opp.bot)) <= 60 then
+			return finishMatch(m, nil, "agreement")
+		end
+		return send(player, "DrawDeclined", {})
+	end
+	m.drawOffer = myColor
+	send(opp.rec.player, "DrawOffer", { matchId = m.id })
+end)
+
+remotes.AnswerDraw.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or not rec.match or type(args) ~= "table" then
+		return
+	end
+	local m = rec.match
+	local myColor = m.white.rec == rec and "w" or "b"
+	if not m.drawOffer or m.drawOffer == myColor then
+		return
+	end
+	local offerer = entryOf(m, m.drawOffer)
+	if args.accept then
+		finishMatch(m, nil, "agreement")
+	else
+		m.drawOffer = nil
+		send(offerer.rec and offerer.rec.player, "DrawDeclined", {})
+	end
+end)
+
+remotes.LeaveMatch.OnServerEvent:Connect(function(player, args)
+	local rec = recOf(player)
+	if not rec or not rec.match then
+		return
+	end
+	local m = rec.match
+	if m.status == "active" then
+		local myColor = m.white.rec == rec and "w" or "b"
+		finishMatch(m, otherColor(myColor), "abandonment")
+	end
+	rec.match = nil
+	broadcastRoster()
+end)
+
+----------------------------------------------------------------
+-- Подключение и отключение игроков
+----------------------------------------------------------------
+
+local function onPlayerAdded(player)
+	local data = loadData(player)
+	local rec = { uid = player.UserId, name = player.Name, player = player, data = data, match = nil }
+	online[player.UserId] = rec
+end
+
+-- Клиент сообщает, что его обработчики готовы; только тогда шлём начальные данные.
+remotes.Ready.OnServerEvent:Connect(function(player)
+	local rec = recOf(player)
+	if not rec then
+		return
+	end
+	send(player, "Init", {
+		elo = rec.data.elo,
+		wins = rec.data.wins,
+		draws = rec.data.draws,
+		losses = rec.data.losses,
+		friends = rec.data.friends,
+		players = roster(),
+	})
+	broadcastRoster()
+end)
+
+local function onPlayerRemoving(player)
+	local rec = online[player.UserId]
+	if not rec then
+		return
+	end
+	if rec.match and rec.match.status == "active" then
+		local m = rec.match
+		local myColor = m.white.rec == rec and "w" or "b"
+		finishMatch(m, otherColor(myColor), "abandonment")
+	end
+	-- отменяем ожидающие вызовы
+	for id, ch in pairs(challenges) do
+		if ch.from == rec or ch.to == rec then
+			challenges[id] = nil
+		end
+	end
+	for id, req in pairs(friendReqs) do
+		if req.from == rec or req.to == rec then
+			friendReqs[id] = nil
+		end
+	end
+	saveData(rec)
+	online[player.UserId] = nil
+	broadcastRoster()
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(onPlayerRemoving)
+for _, p in ipairs(Players:GetPlayers()) do
+	onPlayerAdded(p)
+end
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="StarterPlayer" referent="RBXBF8460BE759E423081EFCF2F08CAE241">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+		</Properties>
+		<Item class="StarterPlayerScripts" referent="RBXB0E0132B42A64660A2617CC1EFCF567D">
+			<Properties>
+				<string name="Name">StarterPlayerScripts</string>
+			</Properties>
+			<Item class="LocalScript" referent="RBXD0F4FA6BA11A44D7B34D7C42568172B8">
+				<Properties>
+					<string name="Name">ChessClient</string>
+					<bool name="Disabled">false</bool>
+					<ProtectedString name="Source"><![CDATA[-- ChessClient.lua — локальный скрипт: связывает интерфейс и сервер.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+
+local Chess = require(ReplicatedStorage:WaitForChild("Chess"))
+local Util = require(ReplicatedStorage:WaitForChild("Util"))
+local BotData = require(ReplicatedStorage:WaitForChild("BotData"))
+local Theme = require(ReplicatedStorage:WaitForChild("Theme"))
+local UI = require(ReplicatedStorage:WaitForChild("ChessUI"))
+
+----------------------------------------------------------------
+-- Удалённые события
+----------------------------------------------------------------
+
+local remotesFolder = ReplicatedStorage:WaitForChild("ChessRemotes")
+local R = {}
+for _, name in pairs(Util.Remotes) do
+	R[name] = remotesFolder:WaitForChild(name)
+end
+
+----------------------------------------------------------------
+-- Состояние клиента
+----------------------------------------------------------------
+
+local client = {
+	myUid = player.UserId,
+	name = player.Name,
+	elo = 1200,
+	wins = 0,
+	draws = 0,
+	losses = 0,
+	friends = {},
+	players = {},
+	tc = "b5",
+	tier = "all",
+	orientation = "w",
+	match = nil,
+	myColor = "w",
+	state = nil,
+	board = nil,
+	lastMove = nil,
+	checkSq = nil,
+	clocks = nil,
+	sanLog = {},
+	selected = -1,
+	selectedTargets = {},
+	pendingPromo = nil,
+}
+
+----------------------------------------------------------------
+-- Помощники
+----------------------------------------------------------------
+
+local function myEntry()
+	local m = client.match
+	if not m then
+		return nil
+	end
+	return client.myColor == "w" and m.white or m.black
+end
+
+local function oppEntry()
+	local m = client.match
+	if not m then
+		return nil
+	end
+	return client.myColor == "w" and m.black or m.white
+end
+
+local function isMyTurn()
+	local m = client.match
+	return m ~= nil and m.status == "active" and client.state ~= nil and client.state.turn == client.myColor
+end
+
+local function sendMove(from, to, promo)
+	local m = client.match
+	if not m then
+		return
+	end
+	R.MakeMove:FireServer({
+		matchId = m.matchId,
+		from = from,
+		to = to,
+		promo = promo or "",
+	})
+	client.selected = -1
+	client.selectedTargets = {}
+	client.pendingPromo = nil
+	UI.clearSelection()
+end
+
+----------------------------------------------------------------
+-- API для интерфейса
+----------------------------------------------------------------
+
+local api = {}
+
+function api.onPlayBot(botId)
+	R.StartBotMatch:FireServer({ botId = botId, tc = client.tc })
+end
+
+function api.onChallenge(uid)
+	R.ChallengePlayer:FireServer({ targetUid = uid, tc = client.tc })
+end
+
+function api.onAddFriend(name)
+	R.AddFriend:FireServer({ username = name })
+end
+
+function api.onRemoveFriend(uid)
+	R.RemoveFriend:FireServer({ uid = uid })
+end
+
+function api.onAnswerChallenge(id, accept)
+	R.AnswerChallenge:FireServer({ id = id, accept = accept })
+end
+
+function api.onAnswerFriend(id, accept)
+	R.AnswerFriend:FireServer({ id = id, accept = accept })
+end
+
+function api.onSquare(sq)
+	local m = client.match
+	if not m or m.status ~= "active" then
+		return
+	end
+	if not isMyTurn() or not client.state then
+		return
+	end
+	if client.selected == sq then
+		client.selected = -1
+		client.selectedTargets = {}
+		UI.clearSelection()
+		return
+	end
+	local piece = client.board[sq]
+	if piece and piece ~= "" and Chess.colorOf(piece) == client.myColor then
+		local moves = Chess.legalMovesFrom(client.state, sq)
+		local targets, targetMap = {}, {}
+		for _, mv in ipairs(moves) do
+			targets[mv.to] = true
+			targetMap[mv.to] = mv
+		end
+		client.selected = sq
+		client.selectedTargets = targetMap
+		UI.setSelected(sq, targets)
+		Theme.playSound("Notify", 1.7)
+		return
+	end
+	local mv = client.selectedTargets[sq]
+	if mv then
+		if mv.promo ~= "" then
+			client.pendingPromo = mv
+			UI.showPromotion()
+		else
+			sendMove(mv.from, mv.to, "")
+		end
+	end
+end
+
+function api.onPromotion(promo)
+	local mv = client.pendingPromo
+	if mv then
+		sendMove(mv.from, mv.to, promo)
+	end
+end
+
+function api.onResign()
+	local m = client.match
+	if m then
+		R.Resign:FireServer({ matchId = m.matchId })
+	end
+end
+
+function api.onOfferDraw()
+	local m = client.match
+	if m then
+		R.OfferDraw:FireServer({ matchId = m.matchId })
+	end
+end
+
+function api.onAnswerDraw(accept)
+	local m = client.match
+	if m then
+		R.AnswerDraw:FireServer({ matchId = m.matchId, accept = accept })
+	end
+end
+
+function api.onLeave()
+	local m = client.match
+	if m then
+		R.LeaveMatch:FireServer({ matchId = m.matchId })
+	end
+	client.match = nil
+	client.state = nil
+	client.board = nil
+	client.selected = -1
+	client.selectedTargets = {}
+	UI.hideGameOver()
+	UI.hidePromotion()
+	UI.showMain()
+end
+
+function api.onRematch()
+	local m = client.match
+	if not m then
+		return
+	end
+	UI.hideGameOver()
+	if m.white.isBot or m.black.isBot then
+		local botId = m.white.isBot and m.white.botId or m.black.botId
+		R.StartBotMatch:FireServer({ botId = botId, tc = client.tc })
+	else
+		local opp = client.myColor == "w" and m.black or m.white
+		R.ChallengePlayer:FireServer({ targetUid = opp.uid, tc = client.tc })
+	end
+end
+
+function api.onFlipBoard()
+	UI.flipBoard()
+end
+
+----------------------------------------------------------------
+-- Обработчики сервера
+----------------------------------------------------------------
+
+local function applyMatchPayload(payload)
+	client.match = {
+		matchId = payload.matchId,
+		status = payload.status or "active",
+		white = payload.white,
+		black = payload.black,
+		tc = payload.tc,
+		result = payload.result,
+	}
+	client.myColor = payload.yourColor
+	client.state = Chess.stateFromParts(payload.state.board, payload.state.turn, payload.state.castling,
+		payload.state.ep, payload.state.halfmove, payload.state.fullmove)
+	client.board = payload.state.board
+	client.lastMove = payload.lastMove
+	client.sanLog = payload.sanLog or {}
+	client.orientation = payload.yourColor
+	client.selected = -1
+	client.selectedTargets = {}
+	if payload.state.turn then
+		if Chess.inCheck(client.state, payload.state.turn) then
+			client.checkSq = Chess.findKing(client.state.board, payload.state.turn)
+		else
+			client.checkSq = nil
+		end
+	end
+	UI.setGamePlayers(payload.white, payload.black, payload.yourColor)
+	UI.setClockSnapshot(payload.clocks)
+	UI.refreshMoveList(client.sanLog)
+	UI.hideGameOver()
+	UI.showGame()
+	UI.renderBoard(client.board, payload.lastMove, client.checkSq)
+end
+
+R.MatchStart.OnClientEvent:Connect(function(payload)
+	applyMatchPayload(payload)
+end)
+
+R.GameUpdate.OnClientEvent:Connect(function(payload)
+	if not client.match or client.match.matchId ~= payload.matchId then
+		return
+	end
+	local prevBoard = client.board
+	client.match.status = payload.status
+	client.match.result = payload.result
+	client.state = Chess.stateFromParts(payload.state.board, payload.state.turn, payload.state.castling,
+		payload.state.ep, payload.state.halfmove, payload.state.fullmove)
+	client.board = payload.state.board
+	client.lastMove = payload.lastMove
+	client.sanLog = payload.sanLog or client.sanLog
+	if Chess.inCheck(client.state, payload.state.turn) then
+		client.checkSq = Chess.findKing(client.state.board, payload.state.turn)
+	else
+		client.checkSq = nil
+	end
+	UI.setClockSnapshot(payload.clocks)
+	UI.refreshMoveList(client.sanLog)
+	UI.renderBoard(client.board, payload.lastMove, client.checkSq, prevBoard)
+	if payload.lastMove then
+		playMoveSound(payload.lastMove)
+	end
+	if payload.status == "finished" then
+		client.selected = -1
+		client.selectedTargets = {}
+		UI.showGameOver(payload)
+	end
+end)
+
+R.Init.OnClientEvent:Connect(function(payload)
+	client.elo = payload.elo or 1200
+	client.wins = payload.wins or 0
+	client.draws = payload.draws or 0
+	client.losses = payload.losses or 0
+	client.friends = payload.friends or {}
+	client.players = payload.players or {}
+	UI.setPlayerCard({
+		name = client.name,
+		elo = client.elo,
+		wins = client.wins,
+		draws = client.draws,
+		losses = client.losses,
+	})
+	UI.refreshTcChips()
+	if payload.match then
+		applyMatchPayload(payload.match)
+	end
+end)
+
+R.Roster.OnClientEvent:Connect(function(payload)
+	client.players = payload.players or {}
+	if UI.isFriendsVisible and UI.isFriendsVisible() then
+		UI.refreshFriends()
+	end
+end)
+
+R.EloUpdate.OnClientEvent:Connect(function(payload)
+	client.elo = payload.elo or client.elo
+	UI.setPlayerCard({
+		name = client.name,
+		elo = client.elo,
+		wins = client.wins,
+		draws = client.draws,
+		losses = client.losses,
+	})
+end)
+
+R.Toast.OnClientEvent:Connect(function(payload)
+	UI.toast(payload.text or "", payload.kind or "info")
+end)
+
+R.Error.OnClientEvent:Connect(function(payload)
+	UI.toast(payload.text or "Ошибка", "error")
+end)
+
+R.ChallengeReceived.OnClientEvent:Connect(function(payload)
+	UI.toastChallenge(payload)
+end)
+
+R.ChallengeResolved.OnClientEvent:Connect(function(payload)
+	if payload.accepted then
+		UI.toast(payload.byName .. " принял вызов!", "info")
+	else
+		UI.toast(payload.byName .. " отклонил вызов", "info")
+	end
+end)
+
+R.FriendRequest.OnClientEvent:Connect(function(payload)
+	UI.toastFriendRequest(payload)
+end)
+
+R.FriendList.OnClientEvent:Connect(function(payload)
+	client.friends = payload.friends or {}
+	if UI.isFriendsVisible and UI.isFriendsVisible() then
+		UI.refreshFriends()
+	end
+end)
+
+R.DrawOffer.OnClientEvent:Connect(function(payload)
+	UI.toastDrawOffer(payload)
+end)
+
+R.DrawDeclined.OnClientEvent:Connect(function(payload)
+	UI.toast("Соперник отклонил ничью", "info")
+end)
+
+----------------------------------------------------------------
+-- Звуки ходов
+----------------------------------------------------------------
+
+local lastMoveSoundAt = 0
+function playMoveSound(lastMove)
+	local now = os.clock()
+	if now - lastMoveSoundAt < 0.05 then
+		return
+	end
+	lastMoveSoundAt = now
+	if lastMove and lastMove.captured then
+		Theme.playSound("Capture", 0.85)
+	else
+		Theme.playSound("Move", 1)
+	end
+end
+
+----------------------------------------------------------------
+-- Старт интерфейса
+----------------------------------------------------------------
+
+UI.init(api, client)
+
+-- сообщаем серверу, что обработчики готовы
+R.Ready:FireServer()
+]]></ProtectedString>
+				</Properties>
+			</Item>
+		</Item>
+	</Item>
+</roblox>
