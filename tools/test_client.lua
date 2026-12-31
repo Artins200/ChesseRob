@@ -38,6 +38,8 @@ local function proxy(name)
 		end,
 		__newindex = function(self, k, v) rawset(self, "_" .. k, v) end,
 		__call = function(self, ...) return proxy("call") end,
+		__add = function() return proxy("add") end,
+		__sub = function() return proxy("sub") end,
 		__len = function() return 0 end,
 		__tostring = function() return "<" .. name .. ">" end,
 	})

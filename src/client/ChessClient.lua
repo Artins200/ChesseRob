@@ -97,6 +97,21 @@ end
 
 local api = {}
 
+-- «Играть»: бот, чей рейтинг ближе всего к вашему (из трёх ближайших — случайный)
+function api.onQuickPlay()
+	local candidates = {}
+	for _, bot in ipairs(BotData.Bots) do
+		if bot.tier ~= "silly" then
+			table.insert(candidates, { bot = bot, diff = math.abs(bot.elo - client.elo) })
+		end
+	end
+	table.sort(candidates, function(a, b) return a.diff < b.diff end)
+	local pick = candidates[math.random(1, math.min(3, #candidates))]
+	if pick then
+		R.StartBotMatch:FireServer({ botId = pick.bot.id, tc = client.tc })
+	end
+end
+
 function api.onPlayBot(botId)
 	R.StartBotMatch:FireServer({ botId = botId, tc = client.tc })
 end

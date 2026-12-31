@@ -2,11 +2,11 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/XMLSchema-instance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Workspace" referent="RBX6E11642137E04514BA7366AE6E1ABFB8">
+	<Item class="Workspace" referent="RBX5FF10DD6080C4B25A59010624CDD51D2">
 		<Properties>
 			<string name="Name">Workspace</string>
 		</Properties>
-		<Item class="Part" referent="RBX96BC3717D9B84E86A107D5410D813B7A">
+		<Item class="Part" referent="RBX05B9F94B140E40FEBAF1DBCFFA860A7E">
 			<Properties>
 				<string name="Name">Baseplate</string>
 				<bool name="Anchored">true</bool>
@@ -31,7 +31,7 @@
 				</CoordinateFrame>
 			</Properties>
 		</Item>
-		<Item class="SpawnLocation" referent="RBX8D7064F43A7146FCB50AF65A22F083C8">
+		<Item class="SpawnLocation" referent="RBXD256D22B3F1144E983F00F8220344240">
 			<Properties>
 				<string name="Name">SpawnLocation</string>
 				<bool name="Anchored">true</bool>
@@ -58,11 +58,11 @@
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="ReplicatedStorage" referent="RBX94373A803B5543789F5BA1724EB16902">
+	<Item class="ReplicatedStorage" referent="RBX23956456F4154FEC814526A0E92475B8">
 		<Properties>
 			<string name="Name">ReplicatedStorage</string>
 		</Properties>
-		<Item class="ModuleScript" referent="RBX82C2F81BF53D42348048E31132DC783C">
+		<Item class="ModuleScript" referent="RBX61D05597BD044561970F2637BDF84799">
 			<Properties>
 				<string name="Name">Util</string>
 				<bool name="Disabled">false</bool>
@@ -238,7 +238,7 @@ return Util
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX09B1C57A3DF14404A61A63DF305FBFAE">
+		<Item class="ModuleScript" referent="RBX4D081F1B07504AB6851CB1ADC04A0A18">
 			<Properties>
 				<string name="Name">Chess</string>
 				<bool name="Disabled">false</bool>
@@ -982,7 +982,7 @@ return Chess
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX2C7505214F954EE7A4EDB53EA73D5EED">
+		<Item class="ModuleScript" referent="RBX6D8B69FD09DE441BA6A587CF1864748F">
 			<Properties>
 				<string name="Name">Elo</string>
 				<bool name="Disabled">false</bool>
@@ -1020,7 +1020,7 @@ return Elo
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX005E5929716A46DCB3CDE4F71018E70F">
+		<Item class="ModuleScript" referent="RBXBA23568300F342BFB499D4C87D1CE546">
 			<Properties>
 				<string name="Name">BotData</string>
 				<bool name="Disabled">false</bool>
@@ -1337,7 +1337,7 @@ return BotData
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBXCBFE9B4F7BF240C2994BD930D2AB4C82">
+		<Item class="ModuleScript" referent="RBXF570FAB10E4444F2A383867609591E89">
 			<Properties>
 				<string name="Name">BotEngine</string>
 				<bool name="Disabled">false</bool>
@@ -2143,7 +2143,7 @@ return BotEngine
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX19FAB159012C4D80A00D81857251F94A">
+		<Item class="ModuleScript" referent="RBXF452BA35BCBF46B492C61E08C71E3F10">
 			<Properties>
 				<string name="Name">Theme</string>
 				<bool name="Disabled">false</bool>
@@ -2375,7 +2375,7 @@ return Theme
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBXE05FF114881D4AF988B6418067B0C03B">
+		<Item class="ModuleScript" referent="RBX7B991237B0DD4963AB6C32CE2FC57CC2">
 			<Properties>
 				<string name="Name">ChessUI</string>
 				<bool name="Disabled">false</bool>
@@ -2599,22 +2599,40 @@ function UI.buildMainMenu()
 		S.tcChips[tc.id] = chip
 	end
 
-	-- кнопки
-	local playBot = Theme.button(m, "Играть с ботом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 290), {
-		color = Theme.Colors.accent, textSize = 22, radius = 16,
+	-- главная кнопка «ИГРАТЬ»: быстрая партия с ботом подходящего уровня
+	UI.buildHeroPlay(m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290))
+
+	-- второстепенные кнопки (меньше, чтобы не перегружать экран)
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, -40, 0, 46)
+	row.Position = UDim2.fromOffset(20, 392)
+	row.BackgroundTransparency = 1
+	row.Parent = m
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.Padding = UDim.new(0, 10)
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Parent = row
+
+	local botsBtn = Theme.button(row, "Выбрать бота", UDim2.new(0.5, -5, 1, 0), UDim2.fromScale(0, 0), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 14, strokeColor = Theme.Colors.panelStroke,
 	})
-	playBot.MouseButton1Click:Connect(function()
+	botsBtn.LayoutOrder = 1
+	botsBtn.MouseButton1Click:Connect(function()
 		Theme.playSound("Notify", 1)
 		UI.showBots()
 	end)
-	local playFriend = Theme.button(m, "Играть с другом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 352), {
-		color = Theme.Colors.teal, textSize = 22, radius = 16,
+
+	local friendsBtn = Theme.button(row, "Друзья", UDim2.new(0.5, -5, 1, 0), UDim2.fromScale(0, 0), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 14, strokeColor = Theme.Colors.panelStroke,
 	})
-	playFriend.MouseButton1Click:Connect(function()
+	friendsBtn.LayoutOrder = 2
+	friendsBtn.MouseButton1Click:Connect(function()
 		Theme.playSound("Notify", 1)
 		UI.showFriends()
 	end)
-	local help = Theme.button(m, "Как играть", UDim2.new(1, -40, 0, 40), UDim2.new(0, 20, 0, 424), {
+
+	local help = Theme.button(m, "Как играть", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 450), {
 		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 12,
 		strokeColor = Theme.Colors.panelStroke,
 	})
@@ -2623,9 +2641,78 @@ function UI.buildMainMenu()
 		S.help.Visible = true
 	end)
 
-	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 474), nil, Theme.Fonts.BodySoft)
+	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 502), nil, Theme.Fonts.BodySoft)
 	hint.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
+end
+
+-- Большая мультяшная зелёная кнопка: тень, объём, блик, обводка, подпись с контуром.
+function UI.buildHeroPlay(parent, size, pos)
+	local SHADOW, TOP, BOTTOM, RIM = "#16612B", "#8CF57A", "#2EBE4B", "#11541F"
+
+	-- тёмная «подложка» под кнопкой (даёт объём)
+	local shadow = Theme.frame(parent, size, pos + UDim2.fromOffset(0, 7), SHADOW, 24)
+
+	-- сама кнопка: градиент сверху вниз и толстая обводка
+	local body = Instance.new("TextButton")
+	body.Size = size
+	body.Position = pos
+	body.BackgroundColor3 = Color3.fromHex(BOTTOM)
+	body.Text = ""
+	body.AutoButtonColor = false
+	body.BorderSizePixel = 0
+	body.ZIndex = 2
+	body.Parent = parent
+	Theme.corner(body, 24)
+	Theme.gradient(body, TOP, BOTTOM, 90)
+	Theme.stroke(body, RIM, 4, 0)
+
+	-- блик сверху (глянец в мультяшном стиле)
+	local gloss = Theme.frame(body, UDim2.new(1, -28, 0.42, 0), UDim2.fromOffset(14, 9), "#FFFFFF", 18)
+	gloss.BackgroundTransparency = 0.6
+	gloss.ZIndex = 3
+
+	-- подпись
+	local label = Theme.label(body, "ИГРАТЬ", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 14), nil, Theme.Fonts.Title)
+	label.TextSize = 38
+	label.TextColor3 = Color3.fromHex("#FFFFFF")
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.ZIndex = 4
+	local labelStroke = Instance.new("UIStroke")
+	labelStroke.Color = Color3.fromHex(RIM)
+	labelStroke.Thickness = 3
+	labelStroke.Parent = label
+
+	local sub = Theme.label(body, "быстрая партия с ботом по вашему уровню", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 56), nil, Theme.Fonts.Body)
+	sub.TextSize = 14
+	sub.TextColor3 = Color3.fromHex("#EFFFE9")
+	sub.TextXAlignment = Enum.TextXAlignment.Center
+	sub.ZIndex = 4
+
+	-- анимации: лёгкий подъём при наведении, «вдавливание» при нажатии
+	body.MouseEnter:Connect(function()
+		Theme.tween(body, { Position = pos - UDim2.fromOffset(0, 3) }, 0.12)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 10) }, 0.12)
+	end)
+	body.MouseLeave:Connect(function()
+		Theme.tween(body, { Position = pos }, 0.12)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 7) }, 0.12)
+	end)
+	body.MouseButton1Down:Connect(function()
+		Theme.tween(body, { Position = pos + UDim2.fromOffset(0, 6) }, 0.06)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 8) }, 0.06)
+	end)
+	body.MouseButton1Up:Connect(function()
+		Theme.tween(body, { Position = pos }, 0.08)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 7) }, 0.08)
+	end)
+	body.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1.3)
+		UI.api.onQuickPlay()
+	end)
+
+	UI.heroPlay = body
+	return body
 end
 
 function UI.refreshTcChips()
@@ -3601,11 +3688,11 @@ return UI
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="ServerScriptService" referent="RBX14FEB715254146BA8B18B29BF514918B">
+	<Item class="ServerScriptService" referent="RBXE2C458617B9A4F81ADA181B52F6A7470">
 		<Properties>
 			<string name="Name">ServerScriptService</string>
 		</Properties>
-		<Item class="Script" referent="RBX4A8DDCA7FFD44D1AB12D3EA904A50F7C">
+		<Item class="Script" referent="RBX20B871C7CEB54B7D91F5438B7A75EDE5">
 			<Properties>
 				<string name="Name">ChessServer</string>
 				<bool name="Disabled">false</bool>
@@ -4430,15 +4517,15 @@ end
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="StarterPlayer" referent="RBXBF8460BE759E423081EFCF2F08CAE241">
+	<Item class="StarterPlayer" referent="RBXB696D304B5124C0C9CAF05A7ED9EA6F0">
 		<Properties>
 			<string name="Name">StarterPlayer</string>
 		</Properties>
-		<Item class="StarterPlayerScripts" referent="RBXB0E0132B42A64660A2617CC1EFCF567D">
+		<Item class="StarterPlayerScripts" referent="RBX8BF403AD90274C758B86FB9438AE2EED">
 			<Properties>
 				<string name="Name">StarterPlayerScripts</string>
 			</Properties>
-			<Item class="LocalScript" referent="RBXD0F4FA6BA11A44D7B34D7C42568172B8">
+			<Item class="LocalScript" referent="RBX51A43277EE544AB7B7F86E74CFADF193">
 				<Properties>
 					<string name="Name">ChessClient</string>
 					<bool name="Disabled">false</bool>
@@ -4540,6 +4627,21 @@ end
 ----------------------------------------------------------------
 
 local api = {}
+
+-- «Играть»: бот, чей рейтинг ближе всего к вашему (из трёх ближайших — случайный)
+function api.onQuickPlay()
+	local candidates = {}
+	for _, bot in ipairs(BotData.Bots) do
+		if bot.tier ~= "silly" then
+			table.insert(candidates, { bot = bot, diff = math.abs(bot.elo - client.elo) })
+		end
+	end
+	table.sort(candidates, function(a, b) return a.diff < b.diff end)
+	local pick = candidates[math.random(1, math.min(3, #candidates))]
+	if pick then
+		R.StartBotMatch:FireServer({ botId = pick.bot.id, tc = client.tc })
+	end
+end
 
 function api.onPlayBot(botId)
 	R.StartBotMatch:FireServer({ botId = botId, tc = client.tc })

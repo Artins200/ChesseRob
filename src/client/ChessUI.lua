@@ -218,22 +218,40 @@ function UI.buildMainMenu()
 		S.tcChips[tc.id] = chip
 	end
 
-	-- кнопки
-	local playBot = Theme.button(m, "Играть с ботом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 290), {
-		color = Theme.Colors.accent, textSize = 22, radius = 16,
+	-- главная кнопка «ИГРАТЬ»: быстрая партия с ботом подходящего уровня
+	UI.buildHeroPlay(m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290))
+
+	-- второстепенные кнопки (меньше, чтобы не перегружать экран)
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, -40, 0, 46)
+	row.Position = UDim2.fromOffset(20, 392)
+	row.BackgroundTransparency = 1
+	row.Parent = m
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.Padding = UDim.new(0, 10)
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Parent = row
+
+	local botsBtn = Theme.button(row, "Выбрать бота", UDim2.new(0.5, -5, 1, 0), UDim2.fromScale(0, 0), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 14, strokeColor = Theme.Colors.panelStroke,
 	})
-	playBot.MouseButton1Click:Connect(function()
+	botsBtn.LayoutOrder = 1
+	botsBtn.MouseButton1Click:Connect(function()
 		Theme.playSound("Notify", 1)
 		UI.showBots()
 	end)
-	local playFriend = Theme.button(m, "Играть с другом", UDim2.new(1, -40, 0, 52), UDim2.new(0, 20, 0, 352), {
-		color = Theme.Colors.teal, textSize = 22, radius = 16,
+
+	local friendsBtn = Theme.button(row, "Друзья", UDim2.new(0.5, -5, 1, 0), UDim2.fromScale(0, 0), {
+		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 14, strokeColor = Theme.Colors.panelStroke,
 	})
-	playFriend.MouseButton1Click:Connect(function()
+	friendsBtn.LayoutOrder = 2
+	friendsBtn.MouseButton1Click:Connect(function()
 		Theme.playSound("Notify", 1)
 		UI.showFriends()
 	end)
-	local help = Theme.button(m, "Как играть", UDim2.new(1, -40, 0, 40), UDim2.new(0, 20, 0, 424), {
+
+	local help = Theme.button(m, "Как играть", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 450), {
 		color = "#FFFFFF", textColor = Theme.Colors.text, textSize = 16, radius = 12,
 		strokeColor = Theme.Colors.panelStroke,
 	})
@@ -242,9 +260,78 @@ function UI.buildMainMenu()
 		S.help.Visible = true
 	end)
 
-	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 474), nil, Theme.Fonts.BodySoft)
+	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 502), nil, Theme.Fonts.BodySoft)
 	hint.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
+end
+
+-- Большая мультяшная зелёная кнопка: тень, объём, блик, обводка, подпись с контуром.
+function UI.buildHeroPlay(parent, size, pos)
+	local SHADOW, TOP, BOTTOM, RIM = "#16612B", "#8CF57A", "#2EBE4B", "#11541F"
+
+	-- тёмная «подложка» под кнопкой (даёт объём)
+	local shadow = Theme.frame(parent, size, pos + UDim2.fromOffset(0, 7), SHADOW, 24)
+
+	-- сама кнопка: градиент сверху вниз и толстая обводка
+	local body = Instance.new("TextButton")
+	body.Size = size
+	body.Position = pos
+	body.BackgroundColor3 = Color3.fromHex(BOTTOM)
+	body.Text = ""
+	body.AutoButtonColor = false
+	body.BorderSizePixel = 0
+	body.ZIndex = 2
+	body.Parent = parent
+	Theme.corner(body, 24)
+	Theme.gradient(body, TOP, BOTTOM, 90)
+	Theme.stroke(body, RIM, 4, 0)
+
+	-- блик сверху (глянец в мультяшном стиле)
+	local gloss = Theme.frame(body, UDim2.new(1, -28, 0.42, 0), UDim2.fromOffset(14, 9), "#FFFFFF", 18)
+	gloss.BackgroundTransparency = 0.6
+	gloss.ZIndex = 3
+
+	-- подпись
+	local label = Theme.label(body, "ИГРАТЬ", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 14), nil, Theme.Fonts.Title)
+	label.TextSize = 38
+	label.TextColor3 = Color3.fromHex("#FFFFFF")
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.ZIndex = 4
+	local labelStroke = Instance.new("UIStroke")
+	labelStroke.Color = Color3.fromHex(RIM)
+	labelStroke.Thickness = 3
+	labelStroke.Parent = label
+
+	local sub = Theme.label(body, "быстрая партия с ботом по вашему уровню", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 56), nil, Theme.Fonts.Body)
+	sub.TextSize = 14
+	sub.TextColor3 = Color3.fromHex("#EFFFE9")
+	sub.TextXAlignment = Enum.TextXAlignment.Center
+	sub.ZIndex = 4
+
+	-- анимации: лёгкий подъём при наведении, «вдавливание» при нажатии
+	body.MouseEnter:Connect(function()
+		Theme.tween(body, { Position = pos - UDim2.fromOffset(0, 3) }, 0.12)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 10) }, 0.12)
+	end)
+	body.MouseLeave:Connect(function()
+		Theme.tween(body, { Position = pos }, 0.12)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 7) }, 0.12)
+	end)
+	body.MouseButton1Down:Connect(function()
+		Theme.tween(body, { Position = pos + UDim2.fromOffset(0, 6) }, 0.06)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 8) }, 0.06)
+	end)
+	body.MouseButton1Up:Connect(function()
+		Theme.tween(body, { Position = pos }, 0.08)
+		Theme.tween(shadow, { Position = pos + UDim2.fromOffset(0, 7) }, 0.08)
+	end)
+	body.MouseButton1Click:Connect(function()
+		Theme.playSound("Notify", 1.3)
+		UI.api.onQuickPlay()
+	end)
+
+	UI.heroPlay = body
+	return body
 end
 
 function UI.refreshTcChips()
