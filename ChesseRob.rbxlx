@@ -2,11 +2,11 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/XMLSchema-instance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Workspace" referent="RBX5FF10DD6080C4B25A59010624CDD51D2">
+	<Item class="Workspace" referent="RBXB7A53A301EA949B1B45D6C66C53FE601">
 		<Properties>
 			<string name="Name">Workspace</string>
 		</Properties>
-		<Item class="Part" referent="RBX05B9F94B140E40FEBAF1DBCFFA860A7E">
+		<Item class="Part" referent="RBX97F4EA23A82E41D694A5F1C2C6D738F8">
 			<Properties>
 				<string name="Name">Baseplate</string>
 				<bool name="Anchored">true</bool>
@@ -31,7 +31,7 @@
 				</CoordinateFrame>
 			</Properties>
 		</Item>
-		<Item class="SpawnLocation" referent="RBXD256D22B3F1144E983F00F8220344240">
+		<Item class="SpawnLocation" referent="RBX631DE8BAE6FF41168B8F9D352BA7C0D1">
 			<Properties>
 				<string name="Name">SpawnLocation</string>
 				<bool name="Anchored">true</bool>
@@ -58,11 +58,11 @@
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="ReplicatedStorage" referent="RBX23956456F4154FEC814526A0E92475B8">
+	<Item class="ReplicatedStorage" referent="RBXB61D93ECB15B4AFDADE135E83B1E1A3F">
 		<Properties>
 			<string name="Name">ReplicatedStorage</string>
 		</Properties>
-		<Item class="ModuleScript" referent="RBX61D05597BD044561970F2637BDF84799">
+		<Item class="ModuleScript" referent="RBX0DB23E7FA1A6452B8C2124872274A9BF">
 			<Properties>
 				<string name="Name">Util</string>
 				<bool name="Disabled">false</bool>
@@ -238,7 +238,7 @@ return Util
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX4D081F1B07504AB6851CB1ADC04A0A18">
+		<Item class="ModuleScript" referent="RBX1E03AE0367304E538B00AABEE1BACB8A">
 			<Properties>
 				<string name="Name">Chess</string>
 				<bool name="Disabled">false</bool>
@@ -982,7 +982,7 @@ return Chess
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX6D8B69FD09DE441BA6A587CF1864748F">
+		<Item class="ModuleScript" referent="RBX38795AC60164420C9F128D5A5F15464E">
 			<Properties>
 				<string name="Name">Elo</string>
 				<bool name="Disabled">false</bool>
@@ -1020,7 +1020,7 @@ return Elo
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBXBA23568300F342BFB499D4C87D1CE546">
+		<Item class="ModuleScript" referent="RBXF8BB54CF42534CBBADE10EF76840EAE1">
 			<Properties>
 				<string name="Name">BotData</string>
 				<bool name="Disabled">false</bool>
@@ -1337,7 +1337,7 @@ return BotData
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBXF570FAB10E4444F2A383867609591E89">
+		<Item class="ModuleScript" referent="RBX21F3DF1BFA434CEEB4A762F9CB5F2C8A">
 			<Properties>
 				<string name="Name">BotEngine</string>
 				<bool name="Disabled">false</bool>
@@ -2143,7 +2143,7 @@ return BotEngine
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBXF452BA35BCBF46B492C61E08C71E3F10">
+		<Item class="ModuleScript" referent="RBXDD4288339EAC485FA5E009BFD2F3C787">
 			<Properties>
 				<string name="Name">Theme</string>
 				<bool name="Disabled">false</bool>
@@ -2375,7 +2375,7 @@ return Theme
 ]]></ProtectedString>
 			</Properties>
 		</Item>
-		<Item class="ModuleScript" referent="RBX7B991237B0DD4963AB6C32CE2FC57CC2">
+		<Item class="ModuleScript" referent="RBX236122E9790C49438A3298B806F2BA02">
 			<Properties>
 				<string name="Name">ChessUI</string>
 				<bool name="Disabled">false</bool>
@@ -2409,17 +2409,29 @@ local lastHighlights = {}
 -- Инициализация
 ----------------------------------------------------------------
 
+-- Каждый блок интерфейса строится отдельно: ошибка в одном не должна
+-- оставлять игрока без меню. Текст ошибки печатается в Output.
+local function build(name, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok then
+		warn("[ChesseRob UI] ошибка в блоке '" .. name .. "': " .. tostring(err))
+	end
+	return ok
+end
+
 function UI.init(api, client)
 	UI.api = api
 	UI.client = client
-	UI.buildRoot()
-	UI.buildMainMenu()
-	UI.buildBotScreen()
-	UI.buildFriendsScreen()
-	UI.buildGameScreen()
-	UI.buildHelp()
-	UI.buildToasts()
-	UI.fitScale()
+	if not build("каркас", UI.buildRoot) then
+		return
+	end
+	build("главное меню", UI.buildMainMenu)
+	build("выбор бота", UI.buildBotScreen)
+	build("друзья", UI.buildFriendsScreen)
+	build("партия", UI.buildGameScreen)
+	build("помощь", UI.buildHelp)
+	build("уведомления", UI.buildToasts)
+	build("масштаб", UI.fitScale)
 	UI.showMain()
 end
 
@@ -2430,6 +2442,7 @@ local screens = {}
 local function screen(name, parent, size)
 	local f = Theme.frame(parent, size, UDim2.fromScale(0.5, 0.5), Theme.Colors.panel, 20)
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Visible = false -- показывается через showOnly, не все сразу
 	Theme.stroke(f, Theme.Colors.panelStroke, 2, 0)
 	S[name] = f
 	screens[name] = f
@@ -2599,9 +2612,6 @@ function UI.buildMainMenu()
 		S.tcChips[tc.id] = chip
 	end
 
-	-- главная кнопка «ИГРАТЬ»: быстрая партия с ботом подходящего уровня
-	UI.buildHeroPlay(m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290))
-
 	-- второстепенные кнопки (меньше, чтобы не перегружать экран)
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -40, 0, 46)
@@ -2644,6 +2654,17 @@ function UI.buildMainMenu()
 	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 502), nil, Theme.Fonts.BodySoft)
 	hint.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
+
+	-- главная кнопка «ИГРАТЬ» — в конце, отдельно защищена
+	if not build("кнопка ИГРАТЬ", UI.buildHeroPlay, m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290)) then
+		-- запасная простая кнопка, чтобы игру всегда можно было начать
+		local fallback = Theme.button(m, "ИГРАТЬ", UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290), {
+			color = "#2EBE4B", textSize = 36, radius = 24,
+		})
+		fallback.MouseButton1Click:Connect(function()
+			UI.api.onQuickPlay()
+		end)
+	end
 end
 
 -- Большая мультяшная зелёная кнопка: тень, объём, блик, обводка, подпись с контуром.
@@ -3688,11 +3709,11 @@ return UI
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="ServerScriptService" referent="RBXE2C458617B9A4F81ADA181B52F6A7470">
+	<Item class="ServerScriptService" referent="RBX5D1F7C3722E24212A52C0A736C00DE6F">
 		<Properties>
 			<string name="Name">ServerScriptService</string>
 		</Properties>
-		<Item class="Script" referent="RBX20B871C7CEB54B7D91F5438B7A75EDE5">
+		<Item class="Script" referent="RBXCDE7F992C98942EC85926A7D74F2054F">
 			<Properties>
 				<string name="Name">ChessServer</string>
 				<bool name="Disabled">false</bool>
@@ -4517,15 +4538,15 @@ end
 			</Properties>
 		</Item>
 	</Item>
-	<Item class="StarterPlayer" referent="RBXB696D304B5124C0C9CAF05A7ED9EA6F0">
+	<Item class="StarterPlayer" referent="RBX800DA76E167340FF9056594A6EF5D0F9">
 		<Properties>
 			<string name="Name">StarterPlayer</string>
 		</Properties>
-		<Item class="StarterPlayerScripts" referent="RBX8BF403AD90274C758B86FB9438AE2EED">
+		<Item class="StarterPlayerScripts" referent="RBX51FB0F222E00420CB92A34618EC84964">
 			<Properties>
 				<string name="Name">StarterPlayerScripts</string>
 			</Properties>
-			<Item class="LocalScript" referent="RBX51A43277EE544AB7B7F86E74CFADF193">
+			<Item class="LocalScript" referent="RBX6AE3B17DE7774768880E22980F8A4C8A">
 				<Properties>
 					<string name="Name">ChessClient</string>
 					<bool name="Disabled">false</bool>

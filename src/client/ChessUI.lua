@@ -28,17 +28,29 @@ local lastHighlights = {}
 -- Инициализация
 ----------------------------------------------------------------
 
+-- Каждый блок интерфейса строится отдельно: ошибка в одном не должна
+-- оставлять игрока без меню. Текст ошибки печатается в Output.
+local function build(name, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok then
+		warn("[ChesseRob UI] ошибка в блоке '" .. name .. "': " .. tostring(err))
+	end
+	return ok
+end
+
 function UI.init(api, client)
 	UI.api = api
 	UI.client = client
-	UI.buildRoot()
-	UI.buildMainMenu()
-	UI.buildBotScreen()
-	UI.buildFriendsScreen()
-	UI.buildGameScreen()
-	UI.buildHelp()
-	UI.buildToasts()
-	UI.fitScale()
+	if not build("каркас", UI.buildRoot) then
+		return
+	end
+	build("главное меню", UI.buildMainMenu)
+	build("выбор бота", UI.buildBotScreen)
+	build("друзья", UI.buildFriendsScreen)
+	build("партия", UI.buildGameScreen)
+	build("помощь", UI.buildHelp)
+	build("уведомления", UI.buildToasts)
+	build("масштаб", UI.fitScale)
 	UI.showMain()
 end
 
@@ -49,6 +61,7 @@ local screens = {}
 local function screen(name, parent, size)
 	local f = Theme.frame(parent, size, UDim2.fromScale(0.5, 0.5), Theme.Colors.panel, 20)
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Visible = false -- показывается через showOnly, не все сразу
 	Theme.stroke(f, Theme.Colors.panelStroke, 2, 0)
 	S[name] = f
 	screens[name] = f
@@ -218,9 +231,6 @@ function UI.buildMainMenu()
 		S.tcChips[tc.id] = chip
 	end
 
-	-- главная кнопка «ИГРАТЬ»: быстрая партия с ботом подходящего уровня
-	UI.buildHeroPlay(m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290))
-
 	-- второстепенные кнопки (меньше, чтобы не перегружать экран)
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -40, 0, 46)
@@ -263,6 +273,17 @@ function UI.buildMainMenu()
 	local hint = Theme.label(m, "27 ботов: от гроссмейстеров до смешных", UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0, 502), nil, Theme.Fonts.BodySoft)
 	hint.TextColor3 = Color3.fromHex(Theme.Colors.textSoft)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
+
+	-- главная кнопка «ИГРАТЬ» — в конце, отдельно защищена
+	if not build("кнопка ИГРАТЬ", UI.buildHeroPlay, m, UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290)) then
+		-- запасная простая кнопка, чтобы игру всегда можно было начать
+		local fallback = Theme.button(m, "ИГРАТЬ", UDim2.new(1, -40, 0, 84), UDim2.fromOffset(20, 290), {
+			color = "#2EBE4B", textSize = 36, radius = 24,
+		})
+		fallback.MouseButton1Click:Connect(function()
+			UI.api.onQuickPlay()
+		end)
+	end
 end
 
 -- Большая мультяшная зелёная кнопка: тень, объём, блик, обводка, подпись с контуром.
